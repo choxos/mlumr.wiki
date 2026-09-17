@@ -130,12 +130,11 @@ topic.
 >
 > ### Notation contract
 >
-> Throughout, notation follows the `mlumr` JSS manuscript. The
-> index-treatment intercept is $`\mu_{\mathrm{idx}}`$ and the comparator
-> intercept is $`\mu_{\mathrm{cmp}}`$. The prognostic coefficient vector
-> is $`\beta`$ (shared between treatments under the SPFA model) or the
-> pair $`\beta_{\mathrm{idx}}`$, $`\beta_{\mathrm{cmp}}`$ (relaxed model),
-> with effect modification parameterized as
+> Throughout, the index-treatment intercept is $`\mu_{\mathrm{idx}}`$ and
+> the comparator intercept is $`\mu_{\mathrm{cmp}}`$. The prognostic
+> coefficient vector is $`\beta`$ (shared between treatments under the
+> SPFA model) or the pair $`\beta_{\mathrm{idx}}`$, $`\beta_{\mathrm{cmp}}`$
+> (relaxed model), with effect modification parameterized as
 > $`\Delta\beta = \beta_{\mathrm{idx}} - \beta_{\mathrm{cmp}}`$. The link
 > function is $`g`$, the comparator covariate density is
 > $`f_{\mathrm{cmp}}(x)`$, and $`\tilde{x}_1, \dots, \tilde{x}_M`$ are the
@@ -333,7 +332,7 @@ over the population”. Indeed the entire integration machinery of
 *approximate one such average by an ordinary mean of* $`M`$ numbers.
 
 The **variance** measures spread around the mean,
-$`\operatorname{Var}(X) = \mathbb{E}\big[(X - \mathbb{E}[X])^2\big]`$, and
+$`\mathrm{Var}(X) = \mathbb{E}\big[(X - \mathbb{E}[X])^2\big]`$, and
 its square root is the standard deviation (SD). The standard deviation
 of an *estimator* is called its standard error (SE); we will use the SE
 repeatedly in
@@ -388,17 +387,17 @@ remove.
 >
 > Let the linear predictor $`\eta`$ take the values $`0`$ and $`2`$, each with
 > probability one half, and let $`f`$ be the inverse logit
-> $`\operatorname{expit}(\eta) = 1/(1 + e^{-\eta})`$ (defined properly in
+> $`\mathrm{expit}(\eta) = 1/(1 + e^{-\eta})`$ (defined properly in
 > [Section 4](#sec-glm)). Then
 >
 > ```math
-> \mathbb{E}[\operatorname{expit}(\eta)]
-> = \tfrac{1}{2}\operatorname{expit}(0) + \tfrac{1}{2}\operatorname{expit}(2)
+> \mathbb{E}[\mathrm{expit}(\eta)]
+> = \tfrac{1}{2}\mathrm{expit}(0) + \tfrac{1}{2}\mathrm{expit}(2)
 > = \tfrac{1}{2}(0.500) + \tfrac{1}{2}(0.881) = 0.690,
 > ```
 >
 > but plugging in the mean $`\bar\eta = 1`$ gives
-> $`\operatorname{expit}(1) = 0.731`$. The two answers differ by $`0.041`$.
+> $`\mathrm{expit}(1) = 0.731`$. The two answers differ by $`0.041`$.
 > The same gap reappears in
 > [Section 8](#sec-stc-to-mlumr) as the
 > reason the package integrates over the covariate distribution instead
@@ -677,7 +676,7 @@ The **likelihood** is the probability of the observed data, viewed as a
 function of the parameters. For independent observations it is a product
 of per-observation terms; on the log scale, a sum. For three patients
 with binary outcomes $`y = (0, 1, 1)`$ and modeled response probabilities
-$`p_i = \operatorname{expit}(\eta_i)`$,
+$`p_i = \mathrm{expit}(\eta_i)`$,
 
 <a id="eq-bernoulli-lik"></a>
 
@@ -732,8 +731,7 @@ g\big(\mathbb{E}[y_i \mid x_i]\big) \;=\; \mu_{\mathrm{idx}} + x_i^\top \beta .
  \qquad(13)
 ```
 
-This is Equation 1 of the JSS manuscript. Everything observed about the
-index treatment enters the model through
+Everything observed about the index treatment enters the model through
 [Equation 13](#eq-ipd); the comparator’s
 aggregate data enters through the companion equation built in
 [Section 8](#sec-stc-to-mlumr), and the
@@ -870,7 +868,7 @@ subtraction:
 ```math
 \hat d_{AB} = \hat d_{AC} - \hat d_{BC},
 \qquad
-\operatorname{SE}(\hat d_{AB}) = \sqrt{s_{AC}^2 + s_{BC}^2}.
+\mathrm{SE}(\hat d_{AB}) = \sqrt{s_{AC}^2 + s_{BC}^2}.
  \qquad(15)
 ```
 
@@ -884,7 +882,7 @@ subtraction:
 > ```math
 > \hat d_{AB} = 0.6 - 0.3 = 0.3,
 > \qquad
-> \operatorname{SE} = \sqrt{0.04 + 0.0225} = \sqrt{0.0625} = 0.25 .
+> \mathrm{SE} = \sqrt{0.04 + 0.0225} = \sqrt{0.0625} = 0.25 .
 > 
 > ```
 
@@ -970,7 +968,7 @@ numbers small enough to check by hand. Suppose one continuous prognostic
 covariate $`x`$, and suppose the *true* model is the same in both trials:
 
 ```math
-\operatorname{logit}\, P(y = 1) = -1 + 0.5\,T + 1.2\,x,
+\mathrm{logit}\, P(y = 1) = -1 + 0.5\,T + 1.2\,x,
 ```
 
 where $`T = 1`$ for the index treatment and $`0`$ for the comparator. The
@@ -1309,9 +1307,8 @@ written in terms of
 where $`f_{\mathrm{cmp}}`$ is the comparator population’s covariate
 density (reconstructed from its published baseline table) and
 $`\tilde{x}_1, \dots, \tilde{x}_M`$ are integration points representing
-it. This is Equation 2 of the JSS manuscript, and the right-hand
-approximation is exactly the “weighted average as a plain mean of $`M`$
-numbers” promised in
+it. The right-hand approximation is exactly the “weighted average as a
+plain mean of $`M`$ numbers” promised in
 [Section 2.4](#sec-expectation).
 
 Read [Equation 16](#eq-agd) term by term:
@@ -1778,16 +1775,16 @@ the numerically stable **log-sum-exp** identity
 <a id="eq-logmeanexp"></a>
 
 ```math
-\operatorname{logMeanExp}(\eta_1, \dots, \eta_M)
+\mathrm{logMeanExp}(\eta_1, \dots, \eta_M)
 = \log\!\Big(\tfrac{1}{M}\textstyle\sum_m e^{\eta_m}\Big)
-= \operatorname{logsumexp}(\eta) - \log M,
+= \mathrm{logsumexp}(\eta) - \log M,
  \qquad(22)
 ```
 
-where $`\operatorname{logsumexp}`$ subtracts the largest $`\eta_m`$ before
+where $`\mathrm{logsumexp}`$ subtracts the largest $`\eta_m`$ before
 exponentiating and adds it back afterward, so the exponential never
 overflows. The comparator log-rate is then
-$`\log E + \operatorname{logMeanExp}(\eta_{\mathrm{cmp}})`$, and the
+$`\log E + \mathrm{logMeanExp}(\eta_{\mathrm{cmp}})`$, and the
 published count gets a Poisson likelihood (in `mlumr_poisson_spfa.stan`:
 `r_agd[k] ~ poisson_log(log_lambda_agd_bar)`).
 
@@ -2079,9 +2076,9 @@ by the **softmax** transform,
 <a id="eq-softmax"></a>
 
 ```math
-s = \operatorname{softmax}(0, \ell_1, \dots, \ell_{J-1}),
+s = \mathrm{softmax}(0, \ell_1, \dots, \ell_{J-1}),
 \qquad
-\operatorname{softmax}(z)_j = \frac{e^{z_j}}{\sum_k e^{z_k}},
+\mathrm{softmax}(z)_j = \frac{e^{z_j}}{\sum_k e^{z_k}},
  \qquad(27)
 ```
 
@@ -2414,7 +2411,7 @@ $`P`$ yields three estimands:
 <a id="eq-binomial-estimands"></a>
 
 ```math
-\mathrm{LOR}_P = \operatorname{logit}(p_{\mathrm{idx},P}) - \operatorname{logit}(p_{\mathrm{cmp},P}),
+\mathrm{LOR}_P = \mathrm{logit}(p_{\mathrm{idx},P}) - \mathrm{logit}(p_{\mathrm{cmp},P}),
 \quad
 \mathrm{RD}_P = p_{\mathrm{idx},P} - p_{\mathrm{cmp},P},
 \quad
@@ -2814,7 +2811,7 @@ variance-based effective number of parameters ([Gelman et al.
 <a id="eq-dic"></a>
 
 ```math
-p_D = \tfrac{1}{2}\operatorname{Var}(D),
+p_D = \tfrac{1}{2}\mathrm{Var}(D),
 \qquad
 \mathrm{DIC} = \bar D + p_D,
  \qquad(37)
@@ -2834,7 +2831,7 @@ poorly.
 >
 > Suppose four posterior draws give deviances $`D = (100, 104, 102, 98)`$.
 > Then $`\bar D = 101`$, the sample variance is
-> $`\operatorname{Var}(D) = \frac{1}{3}\big[(-1)^2 + 3^2 + 1^2 + (-3)^2\big]
+> $`\mathrm{Var}(D) = \frac{1}{3}\big[(-1)^2 + 3^2 + 1^2 + (-3)^2\big]
 = 20/3 = 6.667`$, so $`p_D = 3.333`$ and
 > $`\mathrm{DIC} = 101 + 3.333 = 104.333`$.
 
@@ -2912,9 +2909,8 @@ main limitations:
   conditional on that one reconstruction; digitize the curve more than
   once and report the spread across refits.
 
-For deeper treatment, the JSS manuscript gives the software and worked
-examples, the package vignettes walk through each outcome family, and
-the companion ITC_Coq repository ([Sofi-Mahmudi
+For deeper treatment, the package vignettes walk through each outcome
+family, and the companion ITC_Coq repository ([Sofi-Mahmudi
 2026](#ref-SofiMahmudi2026ITCCoq)) provides machine-checked proofs of
 the theoretical claims summarized here.
 
@@ -2931,7 +2927,7 @@ Table 9: Equation-to-code crosswalk.
 | Equation | What it says | Code location |
 |:---|:---|:---|
 | [Equation 13](#eq-ipd) | IPD GLM, $`g(\mathbb{E}[y]) = \mu_{\mathrm{idx}} + x^\top\beta`$ | `inst/stan/mlumr_binary_spfa.stan` (transformed parameters, `eta_ipd`) |
-| [Equation 16](#eq-agd), [Equation 20](#eq-pbar) | binomial AgD, $`\bar p_{\mathrm{cmp}} = \operatorname{mean}(g^{-1})`$ | `inst/stan/include/binary_functions.stan`: `integrated_binomial_lpmf()` |
+| [Equation 16](#eq-agd), [Equation 20](#eq-pbar) | binomial AgD, $`\bar p_{\mathrm{cmp}} = \mathrm{mean}(g^{-1})`$ | `inst/stan/include/binary_functions.stan`: `integrated_binomial_lpmf()` |
 | [Equation 21](#eq-agd-normal) | normal AgD likelihood | `mlumr_normal_spfa.stan`: `y_agd[k] ~ normal(theta_agd_bar, se_agd[k])` |
 | [Equation 22](#eq-logmeanexp) | Poisson AgD log-sum-exp | `mlumr_poisson_spfa.stan`: `log_lambda_agd_bar` |
 | [Equation 24](#eq-s-exp-h), [Table 6](#tbl-censoring) | survival likelihood by status | `inst/stan/include/survival_functions.stan` (`surv_ll_status`) |
@@ -2944,7 +2940,7 @@ Table 9: Equation-to-code crosswalk.
 | [Equation 31](#eq-binomial-estimands) | LOR (always logit), RD, RR | `mlumr_binary_spfa.stan` (generated quantities, `lor_*` from the log event and non-event probabilities) |
 | [Equation 32](#eq-marginal-hazard) | survivor-weighted marginal hazard | `survival_functions.stan`: `log_mean_haz()`; `survival_mspline_functions.stan`: `mspline_log_mean_haz()` |
 | RMST ([Section 14.4](#sec-est-survival)) | trapezoidal rule on $`\bar S(t)`$ | `survival_functions.stan`: `rmst_param()`; `survival_mspline_functions.stan`: `mspline_rmst()` |
-| [Equation 37](#eq-dic) | DIC, $`p_D = \tfrac12\operatorname{Var}(D)`$ | `R/diagnostics.R`: `pD <- 0.5 * var(D)` |
+| [Equation 37](#eq-dic) | DIC, $`p_D = \tfrac12\mathrm{Var}(D)`$ | `R/diagnostics.R`: `pD <- 0.5 * var(D)` |
 | [Equation 36](#eq-naive-lor-se), [Equation 35](#eq-delta) | naive contrasts, delta method | `R/naive.R` |
 | (STC standardization) | Comparator-population G-computation | `R/stc.R` |
 
@@ -2964,7 +2960,7 @@ collapsibility and transport (Part N), and the ML-UMR specialization
 
 <div id="tbl-notation">
 
-Table 10: Notation, aligned with the JSS manuscript.
+Table 10: Notation used in this document.
 
 | Symbol | Meaning |
 |:---|:---|

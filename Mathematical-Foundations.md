@@ -89,7 +89,7 @@ disconnected.](images/mathematical-foundations/network-schematic-1.png)
 The `mlumr` package implements **multilevel unanchored meta-regression**
 (ML-UMR), the unanchored specialization of multilevel network
 meta-regression (ML-NMR) ([D. M. Phillippo et al.
-2020](#ref-Phillippo2020); [C. Chandler and Ishak
+2020](#ref-Phillippo2020); [Chandler and Ishak
 2025](#ref-ChandlerIshak2025), [2026](#ref-ChandlerIshak2026)). The idea
 in one sentence: *fit a single individual-level outcome model to your
 IPD, and force the same model, averaged over the comparator population’s
@@ -119,12 +119,6 @@ parts:
 
 Readers comfortable with regression and Bayesian basics can skim Part I
 and start at [Section 6](#sec-crude).
-Readers who want machine-checked versions of the theoretical claims
-(with full proofs) should pair this document with the author’s companion
-repository ITC_Coq ([Sofi-Mahmudi 2026](#ref-SofiMahmudi2026ITCCoq)),
-from which several worked examples and result statements here are
-adapted; Appendix A notes which part of that repository covers each
-topic.
 
 > [!NOTE]
 >
@@ -1031,7 +1025,7 @@ you can see how much the adjustment matters in your own data.
 
 When does modeling the covariates actually fix this? ML-UMR, like every
 population-adjusted indirect comparison, identifies the treatment
-contrast under four assumptions ([C. Chandler and Ishak
+contrast under four assumptions ([Chandler and Ishak
 2025](#ref-ChandlerIshak2025); [David M. Phillippo et al.
 2018](#ref-Phillippo2018); [Dias et al. 2011](#ref-TSD2)):
 
@@ -1091,8 +1085,7 @@ patient*. That phenomenon is non-collapsibility.
 ## 7.2 A counterexample you can verify by hand
 
 Take one binary covariate splitting the population 50/50, and the
-following true response probabilities (adapted from the ITC_Coq worked
-example; Sofi-Mahmudi ([2026](#ref-SofiMahmudi2026ITCCoq))):
+following true response probabilities:
 
 <div id="tbl-noncollapse">
 
@@ -1247,8 +1240,7 @@ tool of causal inference.
 [Section 16](#sec-benchmarks) describes
 the package’s one-arm implementation in detail and distinguishes it from
 the two-arm G-computation of Remiro-Azocar, Heath, and Baio
-([2022](#ref-RemiroAzocar2022)) and Statistics and Health Economics
-([2026](#ref-outstandR)).
+([2022](#ref-RemiroAzocar2022)).
 
 The difficulty is in *how* the prediction is made. The published
 baseline table gives covariate *means*, so the tempting shortcut is to
@@ -1324,7 +1316,7 @@ Read [Equation 16](#eq-agd) term by term:
   pseudo-patients $`\tilde{x}_m`$. How to choose them well is the subject
   of [Section 9](#sec-integration).
 
-**ML-UMR** ([C. Chandler and Ishak 2025](#ref-ChandlerIshak2025),
+**ML-UMR** ([Chandler and Ishak 2025](#ref-ChandlerIshak2025),
 [2026](#ref-ChandlerIshak2026)) is this idea specialized to the
 unanchored two-trial setting: one IPD source, one AgD source, no anchor,
 with [Equation 13](#eq-ipd) as the
@@ -1831,8 +1823,8 @@ coefficient vector $`\beta`$. That is the **shared prognostic factor
 assumption** (SPFA): the covariates act identically under both
 treatments, so their terms cancel in the conditional contrast and the
 model is maximally parsimonious. SPFA coincides with the **shared effect
-modifier assumption** of the wider population-adjustment literature ([C.
-Chandler and Ishak 2025](#ref-ChandlerIshak2025)): the same covariates
+modifier assumption** of the wider population-adjustment literature
+([Chandler and Ishak 2025](#ref-ChandlerIshak2025)): the same covariates
 modify the treatment effect in the same direction and magnitude in both
 arms.
 
@@ -2547,8 +2539,7 @@ or hazard ratio can vary across populations even without such effect
 modification. Consequently, no effect measure is assumed transportable
 merely because it is collapsible. `mlumr` returns population-labeled
 estimands so these differences remain visible ([D. M. Phillippo et al.
-2016](#ref-Phillippo2016); [Conor Chandler and Ishak
-2026](#ref-ChandlerIshakTransport)).
+2016](#ref-Phillippo2016)).
 
 # Part V: Computation, benchmarks, diagnostics
 
@@ -2745,13 +2736,12 @@ observed comparator outcome in the same population. It does not
 standardize either treatment to the index population. Applying the
 returned effect to the index or another decision target is a separate
 effect-equality assumption ([D. M. Phillippo et al.
-2016](#ref-Phillippo2016); [Conor Chandler and Ishak
-2026](#ref-ChandlerIshakTransport)). For non-survival families it
-propagates coefficient and comparator-outcome uncertainty by a
-fixed-grid delta method. Ren et al. instead bootstrap the IPD fit and
-reconstructed target distribution ([Ren et al. 2024](#ref-Ren2024)). For
-survival it fits a parametric distribution with `flexsurv`, computes the
-RMST difference, and gets a standard error by nonparametric bootstrap.
+2016](#ref-Phillippo2016)). For non-survival families it propagates
+coefficient and comparator-outcome uncertainty by a fixed-grid delta
+method. Ren et al. instead bootstrap the IPD fit and reconstructed
+target distribution ([Ren et al. 2024](#ref-Ren2024)). For survival it
+fits a parametric distribution with `flexsurv`, computes the RMST
+difference, and gets a standard error by nonparametric bootstrap.
 Nonlinear models require integration over the comparator covariates
 rather than substitution of their means.
 
@@ -2910,9 +2900,7 @@ main limitations:
   once and report the spread across refits.
 
 For deeper treatment, the package vignettes walk through each outcome
-family, and the companion ITC_Coq repository ([Sofi-Mahmudi
-2026](#ref-SofiMahmudi2026ITCCoq)) provides machine-checked proofs of
-the theoretical claims summarized here.
+family with worked examples.
 
 # Appendix A: Math-to-code crosswalk
 
@@ -2945,16 +2933,6 @@ Table 9: Equation-to-code crosswalk.
 | (STC standardization) | Comparator-population G-computation | `R/stc.R` |
 
 </div>
-
-For readers who want the rigorous, machine-checked versions of the
-theoretical claims, the companion ITC_Coq repository ([Sofi-Mahmudi
-2026](#ref-SofiMahmudi2026ITCCoq)) organizes them by part: probability
-and expectation (Part A), the plug-in bias of STC (Part G), the ML-NMR
-aggregation formula and the quasi-Monte Carlo integration theorem (Part
-H), effect modifiers and the unanchored identifying assumptions (Part
-E), the survival decomposition (Part J), Bayesian foundations (Part L),
-collapsibility and transport (Part N), and the ML-UMR specialization
-(Part M).
 
 # Appendix B: Notation glossary
 
@@ -3108,14 +3086,6 @@ Meta-Regression.” ISPOR Europe, Glasgow, UK; abstract MSR28.
 ———. 2026. “Surviving Unanchored Indirect Comparisons: An Extension of
 Multilevel Unanchored Meta-Regression (ML-UMR) for Survival Analyses.”
 ISPOR, Philadelphia, PA, USA; abstract MSR131; Value in Health.
-
-</div>
-
-<div id="ref-ChandlerIshakTransport" class="csl-entry">
-
-Chandler, Conor, and K. Jack Ishak. 2026. “Reframing Population-Adjusted
-Indirect Comparisons as a Transportability Problem: An Estimand-Based
-Perspective and Implications for Health Technology Assessment.”
 
 </div>
 
@@ -3323,14 +3293,6 @@ and Mathematical Physics* 7 (4): 86–112.
 
 </div>
 
-<div id="ref-SofiMahmudi2026ITCCoq" class="csl-entry">
-
-Sofi-Mahmudi, Ahmad. 2026. “ITC_Coq: Machine-Checked Proofs and
-Pedagogical Notes for Indirect Treatment Comparisons.” GitHub
-repository. <https://github.com/choxos/ITC_Coq>.
-
-</div>
-
 <div id="ref-Spiegelhalter2002" class="csl-entry">
 
 Spiegelhalter, David J., Nicola G. Best, Bradley P. Carlin, and Angelika
@@ -3338,15 +3300,6 @@ van der Linde. 2002. “Bayesian Measures of Model Complexity and Fit.”
 *Journal of the Royal Statistical Society: Series B (Statistical
 Methodology)* 64 (4): 583–639.
 <https://doi.org/10.1111/1467-9868.00353>.
-
-</div>
-
-<div id="ref-outstandR" class="csl-entry">
-
-Statistics and Health Economics. 2026.
-*<span class="nocase">outstandR</span>: Outcome Standardization for
-Indirect Treatment Comparisons*.
-<https://github.com/StatisticsHealthEconomics/outstandR>.
 
 </div>
 

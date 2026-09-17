@@ -104,7 +104,7 @@ parts:
 
 - **Part I (this part)** assembles the toolbox: vectors and matrices,
   probability distributions, regression with link functions, and
-  Bayesian inference.
+  Bayesian inference with hand-written samplers and diagnostics.
 - **Part II** explains why crude comparisons mislead, and introduces the
   distinction between conditional and marginal effects that runs through
   everything else.
@@ -737,6 +737,14 @@ quantify their uncertainty, which is where Bayes comes in.
 
 # 5 Bayesian inference
 
+`mlumr` estimates every parameter by Bayesian inference and delegates
+the computation to Stan. This section explains what that computation
+does, and does it by hand in base R on a small example: a posterior
+evaluated on a grid, two samplers written from scratch, the summaries
+read off the draws, and the convergence diagnostics that say whether the
+draws can be trusted. No statistical package is used; `ggplot2` only
+draws the figures.
+
 <a id="sec-bayes-theorem"></a>
 
 ## 5.1 Bayes’ theorem
@@ -783,52 +791,579 @@ posterior probability) are read off it directly.
 > retains a small influence. With more data the likelihood dominates and
 > the two estimates converge.
 
+The closed form is convenient but not necessary. The posterior can
+always be computed numerically: evaluate the prior times the likelihood
+on a fine grid of parameter values and divide by the total, which is
+[Equation 14](#eq-bayes) with the
+integral in $`p(y)`$ replaced by a sum. The chunk below does this for the
+Beta-Binomial example and recovers the closed form.
+
+``` r
+r <- 3; n <- 10
+p_grid <- seq(0.0005, 0.9995, length.out = 1000)
+dp <- p_grid[2] - p_grid[1]
+prior <- rep(1, length(p_grid))                  # Beta(1, 1): flat
+likelihood <- p_grid^r * (1 - p_grid)^(n - r)     # binomial kernel, constant dropped
+posterior <- prior * likelihood
+posterior <- posterior / sum(posterior * dp)     # normalize to a density
+
+closed_form <- dbeta(p_grid, r + 1, n - r + 1)
+post_mean_grid <- sum(p_grid * posterior * dp)
+
+curves <- rbind(
+  data.frame(p = p_grid, density = prior, curve = "prior"),
+  data.frame(p = p_grid, density = likelihood / max(likelihood) * max(posterior),
+             curve = "likelihood (rescaled)"),
+  data.frame(p = p_grid, density = posterior, curve = "posterior")
+)
+ggplot(curves, aes(p, density, linetype = curve, color = curve)) +
+  geom_line(linewidth = 0.9) +
+  scale_linetype_manual(values = c(prior = "dotted", `likelihood (rescaled)` = "dashed",
+                                   posterior = "solid")) +
+  scale_color_manual(values = c(prior = "grey40", `likelihood (rescaled)` = "#EE6677",
+                                posterior = "#4477AA")) +
+  labs(x = "response probability p", y = "density", color = NULL, linetype = NULL) +
+  theme(legend.position = "top")
+```
+
+![Bayes’ theorem on a grid for r = 3 events in n = 10 trials. The
+posterior (solid) is the pointwise product of the flat prior (dotted)
+and the likelihood (dashed, rescaled to the same height), renormalized;
+it coincides with the closed-form Beta(4, 8)
+density.](images/mathematical-foundations/posterior-grid-beta-1.png)
+
+``` r
+c(posterior_mean_grid = post_mean_grid, closed_form = 4 / 12)
+```
+
+    posterior_mean_grid         closed_form 
+              0.3333333           0.3333333 
+
+``` r
+stopifnot(max(abs(posterior - closed_form)) < 0.01,
+          abs(post_mean_grid - 1 / 3) < 1e-3)
+```
+
+<a id="sec-bayes-regression"></a>
+
+## 5.2 A regression posterior, written out
+
+The same three ingredients define the posterior of a regression model;
+only the closed form disappears. Take a logistic regression with one
+covariate, the smallest version of the IPD model of
+[Equation 13](#eq-ipd): patient $`i`$ has
+covariate $`x_i`$ and binary outcome $`y_i`$, with
+$`\mathrm{logit} P(y_i = 1) = \mu + \beta x_i`$. The pieces are
+
+- the **log prior**, here the package defaults of
+  [Section 12](#sec-priors),
+  $`\mu \sim \mathrm{N}(0, 10^2)`$ and $`\beta \sim \mathrm{N}(0, 2.5^2)`$;
+- the **log likelihood** of
+  [Section 4.3](#sec-likelihood), which
+  for the logit link simplifies because
+  $`\log p_i = \eta_i - \log(1 + e^{\eta_i})`$ and
+  $`\log(1 - p_i) = -\log(1 + e^{\eta_i})`$;
+- their sum, the **log posterior** up to a constant:
+
+<a id="eq-logpost"></a>
+
+```math
+\log p(\mu, \beta \mid y)
+= \sum_{i=1}^{n}\Big[y_i \eta_i - \log\big(1 + e^{\eta_i}\big)\Big]
+  - \frac{\mu^2}{2 \cdot 10^2} - \frac{\beta^2}{2 \cdot 2.5^2} + \text{const},
+\qquad \eta_i = \mu + \beta x_i .
+ \qquad(15)
+```
+
+With two parameters the grid method still works: evaluate
+[Equation 15](#eq-logpost) on a
+$`\mu \times \beta`$ grid, exponentiate after subtracting the maximum (the
+log-sum-exp device of
+[Section 10.3](#sec-agd-poisson), so
+nothing underflows), and normalize. The result is the whole posterior as
+a picture. The data are simulated, so the true values are known and can
+be marked.
+
+``` r
+set.seed(2026)
+n <- 200
+x <- rnorm(n)
+mu_true <- -0.5
+beta_true <- 1.0
+y <- rbinom(n, 1, plogis(mu_true + beta_true * x))
+
+log_prior <- function(mu, beta) -0.5 * (mu / 10)^2 - 0.5 * (beta / 2.5)^2
+log_lik <- function(mu, beta) {
+  eta <- mu + beta * x
+  sum(y * eta - log1p(exp(eta)))
+}
+log_post <- function(theta) log_prior(theta[1], theta[2]) + log_lik(theta[1], theta[2])
+
+mu_grid <- seq(-1.5, 0.5, length.out = 121)
+beta_grid <- seq(0, 2, length.out = 121)
+lp <- outer(mu_grid, beta_grid, Vectorize(function(m, b) log_post(c(m, b))))
+post <- exp(lp - max(lp))
+post <- post / sum(post)                          # probabilities on the grid
+
+grid_mean <- c(mu = sum(rowSums(post) * mu_grid), beta = sum(colSums(post) * beta_grid))
+grid_df <- data.frame(mu = rep(mu_grid, times = length(beta_grid)),
+                      beta = rep(beta_grid, each = length(mu_grid)),
+                      density = as.vector(post))
+ggplot(grid_df, aes(mu, beta, z = density)) +
+  geom_contour(color = "#4477AA", bins = 8) +
+  annotate("point", x = mu_true, y = beta_true, shape = 4, size = 3, stroke = 1.2) +
+  annotate("point", x = grid_mean["mu"], y = grid_mean["beta"], size = 2.5,
+           color = "#EE6677") +
+  labs(x = expression(mu), y = expression(beta))
+```
+
+![The posterior of a two-parameter logistic regression evaluated on a
+121 by 121 grid. Contours enclose regions of equal posterior density;
+the cross marks the true values used to simulate the data, the dot the
+posterior
+mean.](images/mathematical-foundations/posterior-grid-logistic-1.png)
+
+``` r
+round(grid_mean, 3)
+```
+
+        mu   beta 
+    -0.347  1.265 
+
+``` r
+stopifnot(abs(grid_mean["mu"] - mu_true) < 0.3, abs(grid_mean["beta"] - beta_true) < 0.3)
+```
+
+The grid is accurate here, but it does not scale: a model with ten
+coefficients would need $`121^{10}`$ evaluations, and the joint model of
+[Section 13](#sec-joint-posterior) also
+carries integration grids and spline coefficients. Sampling replaces the
+grid.
+
 <a id="sec-mcmc"></a>
 
-## 5.2 Why MCMC, and what a draw is
+## 5.3 Sampling the posterior: Metropolis and Hamiltonian Monte Carlo
 
-Closed-form posteriors such as the Beta-Binomial example are the
-exception. For the joint model of
-[Section 13](#sec-joint-posterior), with
-its integration grid and spline coefficients, the posterior has no
-closed form, so we *sample* from it instead. **Markov chain Monte
-Carlo** (MCMC) produces a long sequence of parameter vectors
-$`\theta^{(1)}, \theta^{(2)}, \dots, \theta^{(S)}`$, called **draws**,
-whose distribution converges to the posterior. Any posterior summary
-then becomes ordinary arithmetic on the draws: the posterior mean of any
-quantity is the average of that quantity across draws, and a 95%
-credible interval is the 2.5th and 97.5th percentiles. Crucially, this
-works for *derived* quantities too: to get the posterior of a risk
-ratio, compute the risk ratio once per draw and summarize. This per-draw
-push-through is exactly how every estimand in
+**Markov chain Monte Carlo** (MCMC) produces a sequence of parameter
+vectors $`\theta^{(1)}, \theta^{(2)}, \dots, \theta^{(S)}`$, called
+**draws**, whose distribution converges to the posterior. Any posterior
+summary then becomes ordinary arithmetic on the draws: the posterior
+mean of any quantity is the average of that quantity across draws, and a
+95% credible interval is the 2.5th and 97.5th percentiles. This works
+for *derived* quantities too: to get the posterior of a risk ratio,
+compute the risk ratio once per draw and summarize. This per-draw
+push-through is how every estimand in
 [Section 14](#sec-estimands) inherits
 full uncertainty with no extra approximation.
 
-`mlumr` delegates the sampling to Stan ([Carpenter et al.
-2017](#ref-Carpenter2017)), which implements **Hamiltonian Monte Carlo**
-(HMC) with the No-U-Turn sampler ([Hoffman and Gelman
-2014](#ref-HoffmanGelman2014)). The intuition: picture the negative log
-posterior as a landscape whose valleys are high-probability regions. HMC
-gives the current draw a random momentum and follows the gradient of the
-log posterior along a simulated trajectory, so a single step can travel
-far across the parameter space while the accepted draws still follow the
-posterior. This is why the reparameterizations of
+The simplest sampler is the **Metropolis algorithm**. From the current
+draw $`\theta`$, propose $`\theta^\ast = \theta + \epsilon`$ with $`\epsilon`$
+drawn from a symmetric distribution (here a normal with a small SD), and
+accept the proposal with probability
+
+<a id="eq-metropolis"></a>
+
+```math
+\alpha = \min\Big\{1,\; \frac{p(\theta^\ast \mid y)}{p(\theta \mid y)}\Big\}
+      = \min\big\{1,\; \exp[\log p(\theta^\ast \mid y) - \log p(\theta \mid y)]\big\},
+ \qquad(16)
+```
+
+otherwise keep $`\theta`$ as the next draw. Only the ratio of posterior
+densities enters, so the normalizing constant $`p(y)`$ of
+[Equation 14](#eq-bayes), the hard part
+of Bayes’ theorem, is never needed. A proposal that moves to higher
+posterior density is always accepted; a move downhill is accepted with
+probability equal to the density ratio. That rule is what makes the
+long-run frequency of visits proportional to the posterior.
+
+``` r
+metropolis <- function(log_post, start, n_iter, sd_prop) {
+  draws <- matrix(NA_real_, n_iter, length(start))
+  theta <- start
+  lp <- log_post(theta)
+  accepted <- 0
+  for (s in seq_len(n_iter)) {
+    proposal <- theta + rnorm(length(theta), 0, sd_prop)
+    lp_prop <- log_post(proposal)
+    if (log(runif(1)) < lp_prop - lp) {   # accept with probability min(1, ratio)
+      theta <- proposal
+      lp <- lp_prop
+      accepted <- accepted + 1
+    }
+    draws[s, ] <- theta
+  }
+  list(draws = draws, acceptance = accepted / n_iter)
+}
+
+set.seed(2026)
+n_iter <- 5000
+warmup <- 1000
+chains_m <- lapply(1:4, function(k) {
+  metropolis(log_post, start = rnorm(2, 0, 2), n_iter = n_iter, sd_prop = 0.15)
+})
+round(sapply(chains_m, `[[`, "acceptance"), 2)
+```
+
+    [1] 0.62 0.62 0.62 0.61
+
+``` r
+trace_m <- do.call(rbind, lapply(seq_along(chains_m), function(k) {
+  data.frame(iteration = seq_len(n_iter), beta = chains_m[[k]]$draws[, 2],
+             chain = factor(k))
+}))
+ggplot(trace_m, aes(iteration, beta, color = chain)) +
+  annotate("rect", xmin = 0, xmax = warmup, ymin = -Inf, ymax = Inf, alpha = 0.12) +
+  geom_line(linewidth = 0.3) +
+  labs(y = expression(beta), color = "chain")
+```
+
+![Four Metropolis chains for beta, started from dispersed points. The
+first 1000 iterations (shaded) are warmup and are discarded. Afterwards
+the chains overlap and have forgotten their starting points, but they
+move slowly, because each step is small and many proposals are
+rejected.](images/mathematical-foundations/metropolis-1.png)
+
+``` r
+keep <- (warmup + 1):n_iter
+draws_m <- do.call(rbind, lapply(chains_m, function(ch) ch$draws[keep, ]))
+colnames(draws_m) <- c("mu", "beta")
+round(colMeans(draws_m), 3)
+```
+
+        mu   beta 
+    -0.340  1.259 
+
+``` r
+stopifnot(abs(colMeans(draws_m) - grid_mean) < 0.05)
+```
+
+Metropolis wastes effort. Consecutive draws are strongly correlated, so
+4000 draws per chain carry far fewer independent pieces of information
+than their count suggests
+([Section 5.5](#sec-bayes-diagnostics)
+measures how many), and the waste grows quickly with the number of
+parameters.
+
+**Hamiltonian Monte Carlo** (HMC), the sampler behind Stan ([Carpenter
+et al. 2017](#ref-Carpenter2017); [Hoffman and Gelman
+2014](#ref-HoffmanGelman2014)), fixes this by using the gradient of the
+log posterior. It introduces an auxiliary momentum vector $`m`$ and treats
+the negative log posterior as potential energy,
+$`U(\theta) = -\log p(\theta \mid y)`$. The total energy
+
+<a id="eq-hamiltonian"></a>
+
+```math
+H(\theta, m) = U(\theta) + \tfrac{1}{2}\, m^\top m
+ \qquad(17)
+```
+
+is preserved by Hamilton’s equations of motion, $`\dot\theta = m`$ and
+$`\dot m = -\nabla U(\theta)`$, which the sampler integrates numerically
+with the **leapfrog** scheme: a half step for the momentum, a full step
+for the position, another half step for the momentum, repeated $`L`$ times
+with step size $`\varepsilon`$. Each iteration draws a fresh momentum from
+a standard normal, follows the trajectory, and accepts the end point
+with probability
+$`\min\{1, \exp[H(\theta, m) - H(\theta^\ast, m^\ast)]\}`$, which corrects
+the small integration error. Because the trajectory follows the
+gradient, one iteration can cross the whole distribution, so successive
+draws are nearly independent. The gradient here has a closed form,
+$`\partial \log p / \partial \mu = \sum_i (y_i - p_i) - \mu/10^2`$ and
+$`\partial \log p / \partial \beta = \sum_i (y_i - p_i)\, x_i - \beta/2.5^2`$
+with $`p_i = \mathrm{expit}(\eta_i)`$. Stan obtains gradients for
+any model by automatic differentiation, and its No-U-Turn sampler
+chooses $`L`$ adaptively; the hand-written version below fixes $`L`$ and
+$`\varepsilon`$. A trajectory that runs too long turns back toward its
+starting point and makes consecutive draws anticorrelated; NUTS stops
+before that turn. This is also why the reparameterizations of
 [Section 15](#sec-computation) (centering
 and the QR transform) matter: the smoother the posterior geometry, the
-faster and more reliably the sampler explores it.
+longer a trajectory can run before the integration error grows.
 
-In practice the sampler runs several independent **chains** (default 4)
-from different starting points, discards a **warmup** phase during which
-it tunes its step size, and keeps the rest. Agreement among chains is
-the basis of the convergence diagnostics in 1.
+``` r
+grad_log_post <- function(theta) {
+  eta <- theta[1] + theta[2] * x
+  resid <- y - plogis(eta)
+  c(sum(resid) - theta[1] / 10^2, sum(resid * x) - theta[2] / 2.5^2)
+}
+
+hmc <- function(log_post, grad_log_post, start, n_iter, eps, L) {
+  draws <- matrix(NA_real_, n_iter, length(start))
+  theta <- start
+  accepted <- 0
+  for (s in seq_len(n_iter)) {
+    m <- rnorm(length(theta))                                # fresh momentum
+    theta_new <- theta
+    m_new <- m + 0.5 * eps * grad_log_post(theta_new)        # half step
+    for (l in seq_len(L)) {
+      theta_new <- theta_new + eps * m_new                   # full position step
+      if (l < L) m_new <- m_new + eps * grad_log_post(theta_new)
+    }
+    m_new <- m_new + 0.5 * eps * grad_log_post(theta_new)    # final half step
+    h_old <- -log_post(theta) + 0.5 * sum(m^2)
+    h_new <- -log_post(theta_new) + 0.5 * sum(m_new^2)
+    if (log(runif(1)) < h_old - h_new) {
+      theta <- theta_new
+      accepted <- accepted + 1
+    }
+    draws[s, ] <- theta
+  }
+  list(draws = draws, acceptance = accepted / n_iter)
+}
+
+set.seed(2026)
+n_iter_h <- 1200
+warmup_h <- 200
+chains_h <- lapply(1:4, function(k) {
+  hmc(log_post, grad_log_post, start = rnorm(2, 0, 2), n_iter = n_iter_h,
+      eps = 0.04, L = 6)
+})
+round(sapply(chains_h, `[[`, "acceptance"), 2)
+```
+
+    [1] 0.99 0.99 0.99 0.99
+
+``` r
+trace_h <- do.call(rbind, lapply(seq_along(chains_h), function(k) {
+  data.frame(iteration = seq_len(n_iter_h), beta = chains_h[[k]]$draws[, 2],
+             chain = factor(k))
+}))
+ggplot(trace_h, aes(iteration, beta, color = chain)) +
+  annotate("rect", xmin = 0, xmax = warmup_h, ymin = -Inf, ymax = Inf, alpha = 0.12) +
+  geom_line(linewidth = 0.3) +
+  labs(y = expression(beta), color = "chain")
+```
+
+![Four hand-written Hamiltonian Monte Carlo chains for beta. Each
+iteration follows a simulated trajectory of six leapfrog steps, so
+consecutive draws are nearly independent and the chains mix within a
+handful of iterations. The first 200 iterations (shaded) are
+warmup.](images/mathematical-foundations/hmc-1.png)
+
+``` r
+keep_h <- (warmup_h + 1):n_iter_h
+draws_h <- do.call(rbind, lapply(chains_h, function(ch) ch$draws[keep_h, ]))
+colnames(draws_h) <- c("mu", "beta")
+round(colMeans(draws_h), 3)
+```
+
+        mu   beta 
+    -0.346  1.262 
+
+``` r
+stopifnot(abs(colMeans(draws_h) - grid_mean) < 0.05)
+```
+
+In practice a sampler runs several independent **chains** (four by
+default in `mlumr`) from different starting points, discards a
+**warmup** phase during which Stan also tunes $`\varepsilon`$ and the mass
+matrix, and keeps the rest. Agreement among the chains is the basis of
+the convergence diagnostics below.
+
+<a id="sec-bayes-draws"></a>
+
+## 5.4 Reading the draws
+
+After warmup the draws are treated as a sample from the posterior, and
+every summary is arithmetic on them: the posterior mean is the average
+of the draws, the posterior SD their standard deviation, and a 95%
+credible interval runs from the 2.5th to the 97.5th percentile. A
+derived quantity is computed once per draw and summarized the same way.
+Two examples matter for the rest of the document: the odds ratio per
+unit of $`x`$, $`e^{\beta}`$, and the **population-average response
+probability**, the mean of $`\mathrm{expit}(\mu + \beta x_i)`$ over
+the observed covariates within each draw. The second is the correct side
+of Jensen’s inequality
+([Section 2.5](#sec-jensen)) and is
+exactly how the cell averages of
+[Section 14](#sec-estimands) are formed.
+
+A **posterior predictive check** closes the loop with the data: simulate
+a replicate of the outcome vector from each of several draws and compare
+a summary of the replicates, here the number of events, with the
+observed value. A model that cannot reproduce its own data is
+misspecified.
+
+``` r
+summarize_draws <- function(v) {
+  c(mean = mean(v), sd = sd(v), `2.5%` = unname(quantile(v, 0.025)),
+    `50%` = unname(quantile(v, 0.5)), `97.5%` = unname(quantile(v, 0.975)))
+}
+odds_ratio <- exp(draws_h[, "beta"])
+p_marginal <- apply(draws_h, 1, function(th) mean(plogis(th[1] + th[2] * x)))
+
+tab <- rbind(mu = summarize_draws(draws_h[, "mu"]),
+             beta = summarize_draws(draws_h[, "beta"]),
+             odds_ratio = summarize_draws(odds_ratio),
+             p_marginal = summarize_draws(p_marginal))
+round(tab, 3)
+```
+
+                 mean    sd   2.5%    50%  97.5%
+    mu         -0.346 0.166 -0.666 -0.344 -0.030
+    beta        1.262 0.206  0.868  1.262  1.674
+    odds_ratio  3.609 0.754  2.381  3.531  5.336
+    p_marginal  0.435 0.031  0.376  0.435  0.495
+
+``` r
+derived <- rbind(data.frame(value = odds_ratio, quantity = "odds ratio exp(beta)"),
+                 data.frame(value = p_marginal, quantity = "population-average P(y = 1)"))
+lines_df <- do.call(rbind, lapply(split(derived, derived$quantity), function(d) {
+  data.frame(quantity = d$quantity[1], q = quantile(d$value, c(0.025, 0.5, 0.975)),
+             kind = c("lower", "median", "upper"))
+}))
+ggplot(derived, aes(value)) +
+  geom_histogram(bins = 40, fill = "#4477AA", alpha = 0.7) +
+  geom_vline(data = lines_df, aes(xintercept = q, linetype = kind), color = "#EE6677") +
+  scale_linetype_manual(values = c(lower = "dashed", median = "solid", upper = "dashed"),
+                        guide = "none") +
+  facet_wrap(~quantity, scales = "free") +
+  labs(x = NULL, y = "draws")
+```
+
+![Posterior draws of two derived quantities, each computed once per HMC
+draw: the odds ratio per unit of x (left) and the population-average
+response probability (right). Vertical lines mark the posterior median
+and the 95% credible
+interval.](images/mathematical-foundations/bayes-summaries-1.png)
+
+``` r
+set.seed(2026)
+idx <- sample(nrow(draws_h), 500)
+events_rep <- vapply(idx, function(s) {
+  sum(rbinom(n, 1, plogis(draws_h[s, "mu"] + draws_h[s, "beta"] * x)))
+}, numeric(1))
+c(observed_events = sum(y), replicated_mean = mean(events_rep),
+  replicated_2.5 = unname(quantile(events_rep, 0.025)),
+  replicated_97.5 = unname(quantile(events_rep, 0.975)))
+```
+
+    observed_events replicated_mean  replicated_2.5 replicated_97.5 
+             87.000          87.064          69.000         105.050 
+
+``` r
+stopifnot(tab["odds_ratio", "2.5%"] > 1,               # a positive effect of x is supported
+          abs(mean(events_rep) - sum(y)) < 15)
+```
+
+<a id="sec-bayes-diagnostics"></a>
+
+## 5.5 Convergence diagnostics by hand
+
+Two numbers say whether draws like these can be trusted, and `mlumr`
+reports both for every parameter
+([Section 17.1](#sec-convergence)).
+
+**Rhat** compares the chains with each other. Split every chain into two
+halves, giving $`M`$ half-chains of $`N`$ draws; let $`B`$ be $`N`$ times the
+variance of the half-chain means and $`W`$ the average within-chain
+variance. If the chains have mixed, the pooled variance estimate
+
+<a id="eq-rhat"></a>
+
+```math
+\widehat{\mathrm{var}}^{+} = \frac{N - 1}{N}\, W + \frac{1}{N}\, B,
+\qquad
+\hat R = \sqrt{\widehat{\mathrm{var}}^{+} / W}
+ \qquad(18)
+```
+
+agrees with $`W`$ and $`\hat R`$ is 1; chains that have not found the same
+region inflate $`B`$ and push $`\hat R`$ above 1. Splitting the chains also
+catches a single chain that drifts.
+
+The **effective sample size** (ESS) converts autocorrelated draws into
+the number of independent draws they are worth,
+
+<a id="eq-ess"></a>
+
+```math
+\mathrm{ESS} = \frac{M N}{1 + 2 \sum_{t = 1}^{T} \rho_t},
+ \qquad(19)
+```
+
+where $`\rho_t`$ is the lag-$`t`$ autocorrelation of the draws and the sum
+runs until the autocorrelation first drops below zero. Stan’s versions
+of both quantities add rank normalization and a more careful cutoff
+([Vehtari et al. 2021](#ref-Vehtari2021)); the simple forms below show
+what they measure.
+
+``` r
+rhat <- function(chains) {
+  halves <- unlist(lapply(chains, function(ch) {
+    h <- floor(length(ch) / 2)
+    list(ch[1:h], ch[(h + 1):(2 * h)])
+  }), recursive = FALSE)
+  N <- length(halves[[1]])
+  means <- vapply(halves, mean, numeric(1))
+  B <- N * var(means)                                # between-chain
+  W <- mean(vapply(halves, var, numeric(1)))         # within-chain
+  sqrt(((N - 1) / N * W + B / N) / W)
+}
+
+autocorr <- function(v, lag) cor(v[seq_len(length(v) - lag)], v[(lag + 1):length(v)])
+ess <- function(chains, max_lag = 200) {
+  rho <- sapply(1:max_lag, function(t) mean(vapply(chains, autocorr, numeric(1), lag = t)))
+  cutoff <- which(rho < 0)[1]                        # stop where the autocorrelation turns negative
+  if (!is.na(cutoff)) rho <- rho[seq_len(cutoff - 1)]
+  sum(lengths(chains)) / (1 + 2 * sum(rho))
+}
+
+beta_m <- lapply(chains_m, function(ch) ch$draws[keep, 2])
+beta_h <- lapply(chains_h, function(ch) ch$draws[keep_h, 2])
+diag_tab <- rbind(
+  Metropolis = c(draws = sum(lengths(beta_m)), Rhat = rhat(beta_m), ESS = ess(beta_m)),
+  HMC        = c(draws = sum(lengths(beta_h)), Rhat = rhat(beta_h), ESS = ess(beta_h))
+)
+round(diag_tab, 3)
+```
+
+               draws  Rhat      ESS
+    Metropolis 16000 1.003  950.556
+    HMC         4000 1.000 1717.491
+
+``` r
+acf_df <- rbind(
+  data.frame(lag = 1:40, sampler = "Metropolis",
+             rho = sapply(1:40, function(t) mean(sapply(beta_m, autocorr, lag = t)))),
+  data.frame(lag = 1:40, sampler = "HMC",
+             rho = sapply(1:40, function(t) mean(sapply(beta_h, autocorr, lag = t))))
+)
+ggplot(acf_df, aes(lag, rho, color = sampler)) +
+  geom_hline(yintercept = 0, color = "grey60") +
+  geom_line(linewidth = 0.9) +
+  scale_color_manual(values = c(Metropolis = "#EE6677", HMC = "#4477AA")) +
+  labs(y = "autocorrelation", color = NULL) +
+  theme(legend.position = "top")
+```
+
+![Autocorrelation of the beta draws by lag for the two samplers.
+Metropolis draws stay correlated for dozens of lags; HMC draws lose
+their correlation within a few lags, which is why they carry more
+information per
+draw.](images/mathematical-foundations/rhat-ess-1.png)
+
+``` r
+stopifnot(diag_tab[, "Rhat"] < 1.01,
+          diag_tab["HMC", "ESS"] / diag_tab["HMC", "draws"] >
+            diag_tab["Metropolis", "ESS"] / diag_tab["Metropolis", "draws"])
+```
+
+The Metropolis chains pass the $`\hat R`$ check but keep only a small
+fraction of their draws as effective information; the HMC chains keep a
+far larger share with a quarter of the iterations. The same two numbers,
+computed by Stan, are what `mlumr` prints after every fit.
 
 <a id="sec-returns"></a>
 
-## 5.3 What mlumr returns
+## 5.6 What mlumr returns
 
-A fitted `mlumr` model is, at bottom, a big matrix of posterior draws:
-one row per draw, one column per quantity. The columns include the model
-parameters ($`\mu_{\mathrm{idx}}`$ as `mu_index`, $`\mu_{\mathrm{cmp}}`$ as
+A fitted `mlumr` model is, at bottom, a matrix of posterior draws like
+`draws_h` above, with many more columns: one row per draw, one column
+per quantity. The columns include the model parameters
+($`\mu_{\mathrm{idx}}`$ as `mu_index`, $`\mu_{\mathrm{cmp}}`$ as
 `mu_comparator`, the $`\beta`$ vector, plus family-specific parameters
 like the residual SD $`\sigma`$ or the spline coefficients) and, computed
 inside Stan’s `generated quantities` block once per draw, every estimand
@@ -863,7 +1398,7 @@ subtraction:
 \hat d_{AB} = \hat d_{AC} - \hat d_{BC},
 \qquad
 \mathrm{SE}(\hat d_{AB}) = \sqrt{s_{AC}^2 + s_{BC}^2}.
- \qquad(15)
+ \qquad(20)
 ```
 
 > [!TIP]
@@ -888,7 +1423,7 @@ enter. The unanchored setting has no anchor and therefore no
 cancellation: between-trial differences in *absolute* outcomes land
 directly on the estimate. ML-UMR is a method for modeling those absolute
 outcomes well enough to subtract them correctly. The package never
-computes [Equation 15](#eq-bucher); it is
+computes [Equation 20](#eq-bucher); it is
 shown here as the baseline that explains why the unanchored assumptions
 in [Section 6.5](#sec-assumptions) are so
 much stronger.
@@ -952,6 +1487,40 @@ requires the model to fill in the off-diagonal cells. Every estimand
 contrast of two cells in the same column, and the package reports each
 contrast twice, once per column, because the answer can legitimately
 differ between populations.
+
+``` r
+cells <- data.frame(
+  population = rep(c("index population", "comparator population"), each = 2),
+  treatment = rep(c("index treatment", "comparator treatment"), 2),
+  status = c("observed: IPD", "transported", "transported", "observed: AgD summary")
+)
+cells$population <- factor(cells$population,
+                           levels = c("index population", "comparator population"))
+cells$treatment <- factor(cells$treatment,
+                          levels = c("comparator treatment", "index treatment"))
+cells$observed <- grepl("observed", cells$status)
+ggplot(cells, aes(population, treatment)) +
+  geom_tile(aes(fill = observed), color = "white", linewidth = 2,
+            width = 0.95, height = 0.95) +
+  geom_text(aes(label = status), size = 3.6, color = "white") +
+  annotate("segment", x = c(1, 2), xend = c(1, 2), y = 1.3, yend = 1.7,
+           arrow = arrow(length = unit(0.1, "inches"), ends = "both"),
+           color = "grey20", linewidth = 0.8) +
+  scale_fill_manual(values = c(`TRUE` = "#4477AA", `FALSE` = "#99BBDD"), guide = "none") +
+  labs(x = NULL, y = NULL) +
+  theme(panel.grid = element_blank())
+```
+
+![The four treatment-by-population cells as a picture. The two observed
+cells (dark) lie on the diagonal and differ in both treatment and
+population. The model fills the two transported cells (light), and every
+estimand contrasts the two cells of one column (arrows): index versus
+comparator treatment within one
+population.](images/mathematical-foundations/four-cells-figure-1.png)
+
+``` r
+stopifnot(sum(cells$observed) == 2)
+```
 
 <a id="sec-naive-toy"></a>
 
@@ -1293,7 +1862,7 @@ written in terms of
        f_{\mathrm{cmp}}(x)\, \mathrm{d}x
 \;\approx\; \frac{1}{M} \sum_{m=1}^{M}
        g^{-1}\big(\mu_{\mathrm{cmp}} + \tilde{x}_m^\top \beta\big),
- \qquad(16)
+ \qquad(21)
 ```
 
 where $`f_{\mathrm{cmp}}`$ is the comparator population’s covariate
@@ -1303,7 +1872,7 @@ it. The right-hand approximation is exactly the “weighted average as a
 plain mean of $`M`$ numbers” promised in
 [Section 2.4](#sec-expectation).
 
-Read [Equation 16](#eq-agd) term by term:
+Read [Equation 21](#eq-agd) term by term:
 
 - $`g^{-1}(\mu_{\mathrm{cmp}} + x^\top \beta)`$ is the model’s expected
   outcome for one comparator patient with covariates $`x`$: the same GLM
@@ -1321,7 +1890,7 @@ Read [Equation 16](#eq-agd) term by term:
 unanchored two-trial setting: one IPD source, one AgD source, no anchor,
 with [Equation 13](#eq-ipd) as the
 individual model and
-[Equation 16](#eq-agd) defining the
+[Equation 21](#eq-agd) defining the
 aggregate likelihood. The two treatment-specific intercepts
 $`\mu_{\mathrm{idx}}`$ and $`\mu_{\mathrm{cmp}}`$ are estimated jointly, the
 shared $`\beta`$ is informed by the IPD and constrained by the AgD, and
@@ -1338,7 +1907,7 @@ $`\bar\theta_{\mathrm{cmp}}`$ to each kind of published summary.
 `add_integration()` turns a published baseline table (means, SDs,
 proportions, plus correlations estimated from the IPD) into the $`M`$
 pseudo-patients $`\tilde{x}_1, \dots, \tilde{x}_M`$ of
-[Equation 16](#eq-agd). The pipeline has
+[Equation 21](#eq-agd). The pipeline has
 three stages: well-spread uniform points, a copula to give them the
 right correlation, and quantile functions to give each column the right
 marginal distribution.
@@ -1451,7 +2020,7 @@ coordinate into the covariate’s actual distribution:
 
 ```math
 \tilde{x}_{mj} \;=\; F_j^{-1}(u_{mj}),
- \qquad(17)
+ \qquad(22)
 ```
 
 where $`F_j`$ is the CDF implied by the published summary of covariate
@@ -1471,6 +2040,41 @@ summary statistics.
 > maps to
 > $`50 + 8 \times \Phi^{-1}(0.9375) = 50 + 8 \times 1.534 = 62.3`$. One
 > coordinate of one Sobol point has become one pseudo-patient’s age.
+
+``` r
+u16 <- as.vector(sobol(16, dim = 1))
+age16 <- qnorm(u16, mean = 60, sd = 8)
+cdf_df <- data.frame(age = seq(36, 84, length.out = 300))
+cdf_df$u <- pnorm(cdf_df$age, 60, 8)
+pts <- data.frame(u = u16, age = age16)
+ggplot(cdf_df, aes(age, u)) +
+  geom_line(linewidth = 1, color = "#4477AA") +
+  geom_segment(data = pts, aes(x = 36, xend = age, y = u, yend = u),
+               color = "grey55", linewidth = 0.3) +
+  geom_segment(data = pts, aes(x = age, xend = age, y = u, yend = 0),
+               color = "grey55", linewidth = 0.3) +
+  geom_point(data = pts, aes(age, u), color = "#EE6677", size = 1.8) +
+  geom_rug(data = pts, aes(x = age), inherit.aes = FALSE, sides = "b", color = "#EE6677") +
+  labs(x = "age (years)", y = "uniform value u = F(age)")
+```
+
+![The inverse-CDF transform for a covariate published as mean 60 and SD
+8. Sixteen Sobol uniforms on the vertical axis are carried across to the
+normal CDF and dropped onto the covariate axis. The resulting ages (rug)
+follow the published distribution: they are densest near the mean, where
+the CDF is
+steepest.](images/mathematical-foundations/inverse-cdf-figure-1.png)
+
+``` r
+round(c(mean_age = mean(age16), sd_age = sd(age16)), 2)
+```
+
+    mean_age   sd_age 
+       59.34     7.21 
+
+``` r
+stopifnot(abs(mean(age16) - 60) < 1, abs(sd(age16) - 8) < 1.5)
+```
 
 <a id="sec-copula"></a>
 
@@ -1494,7 +2098,7 @@ uniforms that carries the entire dependence structure. `mlumr` uses the
 ```math
 C_{\Omega}(u_1, \dots, u_p)
 = \Phi_{\Omega}\big(\Phi^{-1}(u_1), \dots, \Phi^{-1}(u_p)\big),
- \qquad(18)
+ \qquad(23)
 ```
 
 the dependence pattern of a multivariate normal with correlation matrix
@@ -1506,7 +2110,7 @@ and map back to uniforms with $`\Phi`$. This product with the Cholesky
 factor is the inverse Rosenblatt transform of the Gaussian copula: the
 point cloud is bent so its dependence matches $`\Omega`$ while each
 coordinate stays uniform. Then apply
-[Equation 17](#eq-invcdf) as before. The
+[Equation 22](#eq-invcdf) as before. The
 result: marginals exactly as published, correlations as in the IPD.
 
 One subtlety remains. The correlation estimated from the IPD is (by
@@ -1525,7 +2129,7 @@ relationships ([Kurowicka and Cooke 2006](#ref-KurowickaCooke2006);
 \sin\!\big(\pi \rho_S / 2\big) & \text{binary-binary (heuristic)} \\
 \sqrt{2}\, \sin\!\big(\pi \rho_S / (2\sqrt{3})\big) & \text{mixed (heuristic)} .
 \end{cases}
- \qquad(19)
+ \qquad(24)
 ```
 
 The mixed entries are clamped to $`(-0.999, 0.999)`$, because that
@@ -1653,13 +2257,161 @@ round(comparison, 4)
 stopifnot(all(abs(moments(g64) - moments(g128)) < 0.4))
 ```
 
+<a id="sec-integration-pictures"></a>
+
+## 9.5 What the pseudo-patients do, in pictures
+
+The pipeline ends with $`M`$ rows of covariate values. Three pictures show
+what happens next: what those rows look like, how the model is evaluated
+on them, and how the result meets the published summary. First the rows
+themselves, for the two-covariate comparator of
+[Section 9.3](#sec-copula) at the package
+default $`M = 64`$.
+
+``` r
+g64 <- grid_at(64)
+pseudo <- rbind(data.frame(value = g64[, "age"], covariate = "age (years)"),
+                data.frame(value = g64[, "biom"], covariate = "biomarker"))
+age_seq <- seq(36, 84, length.out = 200)
+biom_seq <- seq(0.3, 8, length.out = 200)
+dens <- rbind(
+  data.frame(value = age_seq, covariate = "age (years)", density = dnorm(age_seq, 60, 8)),
+  data.frame(value = biom_seq, covariate = "biomarker",
+             density = dlnorm(biom_seq, log(2), 0.5))
+)
+ggplot(pseudo, aes(value)) +
+  geom_histogram(aes(y = after_stat(density)), bins = 16, fill = "#4477AA", alpha = 0.6) +
+  geom_line(data = dens, aes(value, density), color = "#EE6677", linewidth = 0.9) +
+  facet_wrap(~covariate, scales = "free") +
+  labs(x = NULL, y = "density")
+```
+
+![The 64 pseudo-patients built for one comparator row, one histogram per
+covariate, with the published distribution drawn over each. Age
+reproduces the normal with mean 60 and SD 8, the biomarker its
+lognormal. These 64 rows are all the model ever sees of the comparator
+population.](images/mathematical-foundations/pseudo-patients-1.png)
+
+``` r
+round(c(age_mean = mean(g64[, "age"]), age_sd = sd(g64[, "age"]),
+        biom_median = median(g64[, "biom"])), 2)
+```
+
+       age_mean      age_sd biom_median 
+          59.75        7.81        2.01 
+
+``` r
+stopifnot(abs(mean(g64[, "age"]) - 60) < 0.5, abs(median(g64[, "biom"]) - 2) < 0.2)
+```
+
+Now give the comparator a model: an intercept $`\mu_{\mathrm{cmp}}`$ and
+two coefficients, one per SD of age and one per unit of log biomarker.
+Each pseudo-patient gets a linear predictor $`\eta_m`$ and, through the
+inverse link, an event probability. The aggregate likelihood of
+[Equation 21](#eq-agd) uses the *mean of
+those probabilities*. Plugging the mean linear predictor into the
+inverse link instead gives a different number, and the gap is Jensen’s
+inequality ([Section 2.5](#sec-jensen))
+made visible.
+
+``` r
+mu_cmp <- -1.2
+beta_age <- 0.8       # per SD of age (8 years)
+beta_biom <- 0.6      # per unit of log biomarker
+eta_m <- mu_cmp + beta_age * (g64[, "age"] - 60) / 8 + beta_biom * log(g64[, "biom"] / 2)
+p_m <- plogis(eta_m)
+p_bar_int <- mean(p_m)                  # what the AgD likelihood uses
+p_plugin <- plogis(mean(eta_m))         # the plug-in shortcut
+
+curve_df <- data.frame(eta = seq(-4.5, 2.5, length.out = 300))
+curve_df$p <- plogis(curve_df$eta)
+ggplot(curve_df, aes(eta, p)) +
+  geom_line(linewidth = 1, color = "grey40") +
+  geom_point(data = data.frame(eta = eta_m, p = p_m), color = "#4477AA", alpha = 0.7) +
+  geom_hline(yintercept = p_bar_int, color = "#EE6677") +
+  geom_hline(yintercept = p_plugin, color = "#228833", linetype = "dashed") +
+  annotate("text", x = -4.4, y = p_bar_int + 0.05, hjust = 0, size = 3.3,
+           color = "#EE6677", label = sprintf("mean of probabilities = %.3f", p_bar_int)) +
+  annotate("text", x = -4.4, y = p_plugin - 0.05, hjust = 0, size = 3.3,
+           color = "#228833", label = sprintf("probability at mean eta = %.3f", p_plugin)) +
+  labs(x = expression(eta[m] == mu[cmp] + tilde(x)[m]^T * beta), y = "event probability")
+```
+
+![What the integration computes. Each pseudo-patient has a linear
+predictor under the comparator model and sits on the inverse-link curve
+(points). The aggregate likelihood uses the mean of their probabilities
+(solid line), not the probability at the mean linear predictor (dashed
+line). The two differ because the curve
+bends.](images/mathematical-foundations/integration-meaning-1.png)
+
+``` r
+round(c(integrated = p_bar_int, plug_in = p_plugin, gap = p_bar_int - p_plugin), 3)
+```
+
+    integrated    plug_in        gap 
+         0.263      0.226      0.037 
+
+``` r
+stopifnot(p_bar_int > p_plugin)
+```
+
+Finally, how the published summary enters. Suppose the comparator
+reported 24 events in 50 patients. For every candidate value of the
+intercept, the model produces an integrated probability, and the
+binomial likelihood scores how well that probability explains 24 out of
+50. The peak of that curve is the intercept value at which the model
+reproduces the published proportion, and its width is how much the row
+says. Inside the sampler the same curve is traced with the coefficients
+moving as well, jointly with the IPD likelihood.
+
+``` r
+mu_seq <- seq(-3.5, 1, length.out = 200)
+p_bar_of_mu <- sapply(mu_seq, function(m) {
+  mean(plogis(m + beta_age * (g64[, "age"] - 60) / 8 + beta_biom * log(g64[, "biom"] / 2)))
+})
+loglik_of_mu <- dbinom(24, size = 50, prob = p_bar_of_mu, log = TRUE)
+mu_hat <- mu_seq[which.max(loglik_of_mu)]
+panel_levels <- c("integrated probability", "binomial log-likelihood of 24 / 50")
+agd_df <- rbind(
+  data.frame(mu = mu_seq, value = p_bar_of_mu, panel = panel_levels[1]),
+  data.frame(mu = mu_seq, value = loglik_of_mu, panel = panel_levels[2])
+)
+agd_df$panel <- factor(agd_df$panel, levels = panel_levels)
+ref_df <- data.frame(panel = factor(panel_levels[1], levels = panel_levels), y = 24 / 50)
+ggplot(agd_df, aes(mu, value)) +
+  geom_line(linewidth = 0.9, color = "#4477AA") +
+  geom_vline(xintercept = mu_hat, linetype = "dotted", color = "#EE6677") +
+  geom_hline(data = ref_df, aes(yintercept = y), linetype = "dashed", color = "grey50") +
+  facet_wrap(~panel, scales = "free_y") +
+  labs(x = expression(mu[cmp]), y = NULL)
+```
+
+![How one aggregate row constrains the comparator intercept. Left: the
+integrated comparator event probability as a function of the intercept,
+with the coefficients held fixed; the dashed line is the published
+proportion 24 / 50. Right: the binomial log-likelihood of 24 events in
+50 patients along the same axis. The dotted line marks the intercept at
+which the integrated probability equals the published
+proportion.](images/mathematical-foundations/agd-likelihood-curve-1.png)
+
+``` r
+round(c(mu_at_peak = mu_hat, p_bar_at_peak = p_bar_of_mu[which.max(loglik_of_mu)]), 3)
+```
+
+       mu_at_peak p_bar_at_peak 
+           -0.063         0.480 
+
+``` r
+stopifnot(abs(p_bar_of_mu[which.max(loglik_of_mu)] - 24 / 50) < 0.01)
+```
+
 <a id="sec-agd-likelihoods"></a>
 
 # 10 The aggregate likelihoods, family by family
 
 The integration grid delivers one model-implied comparator outcome,
 $`\bar\theta_{\mathrm{cmp}}`$ from
-[Equation 16](#eq-agd). This section
+[Equation 21](#eq-agd). This section
 attaches each family’s aggregate likelihood to it, then explains the
 choice between shared and relaxed coefficients that governs $`\beta`$.
 
@@ -1684,7 +2436,7 @@ event probability
 \bar p_{\mathrm{cmp}}
 = \frac{1}{M}\sum_{m=1}^{M}
   g^{-1}\!\big(\mu_{\mathrm{cmp}} + \tilde x_m^\top \beta\big),
- \qquad(20)
+ \qquad(25)
 ```
 
 and the published count of $`r`$ events out of $`n`$ patients gets a
@@ -1741,7 +2493,7 @@ normal likelihood that treats the standard error as a known constant:
 
 ```math
 \bar y \sim \mathrm{N}\!\big(\bar\theta_{\mathrm{cmp}},\ \mathrm{se}^2\big).
- \qquad(21)
+ \qquad(26)
 ```
 
 (In `mlumr_normal_spfa.stan`:
@@ -1770,7 +2522,7 @@ the numerically stable **log-sum-exp** identity
 \mathrm{logMeanExp}(\eta_1, \dots, \eta_M)
 = \log\!\Big(\tfrac{1}{M}\textstyle\sum_m e^{\eta_m}\Big)
 = \mathrm{logsumexp}(\eta) - \log M,
- \qquad(22)
+ \qquad(27)
 ```
 
 where $`\mathrm{logsumexp}`$ subtracts the largest $`\eta_m`$ before
@@ -1818,7 +2570,7 @@ after developing survival analysis from first principles.
 ## 10.5 Shared versus relaxed: what happens to beta
 
 Equations [Equation 13](#eq-ipd) and
-[Equation 16](#eq-agd) wrote a single
+[Equation 21](#eq-agd) wrote a single
 coefficient vector $`\beta`$. That is the **shared prognostic factor
 assumption** (SPFA): the covariates act identically under both
 treatments, so their terms cancel in the conditional contrast and the
@@ -1837,7 +2589,7 @@ effect-modification parameter is their difference,
 
 ```math
 \Delta\beta = \beta_{\mathrm{idx}} - \beta_{\mathrm{cmp}},
- \qquad(23)
+ \qquad(28)
 ```
 
 and SPFA is the special case $`\Delta\beta = 0`$. The price is
@@ -1902,13 +2654,13 @@ S(t)`$, integrating from 0 to $`t`$ gives $`-\log S(t) = H(t)`$, hence
 
 ```math
 S(t) = \exp\big(-H(t)\big).
- \qquad(24)
+ \qquad(29)
 ```
 
 Model the hazard and you get the survival function for free, and vice
 versa. Everything below specifies a hazard (parametrically or with a
 spline) and reads off $`S`$ through
-[Equation 24](#eq-s-exp-h).
+[Equation 29](#eq-s-exp-h).
 
 <a id="sec-censoring"></a>
 
@@ -1939,6 +2691,57 @@ patient was event-free when last seen. Its contribution $`S(t)`$ says only
 contributes the density $`f(t) = h(t)S(t)`$, which on the log scale is
 $`\log h(t) + \log S(t)`$, neatly separating the hazard at the event from
 the survival up to it.
+
+``` r
+tt <- seq(0, 15, length.out = 400)
+f_t <- dweibull(tt, shape = 1.5, scale = 5)
+panels <- list(
+  list(name = "event at t = 4", lo = NA, hi = NA),
+  list(name = "right-censored at t = 4", lo = 4, hi = 15),
+  list(name = "left-censored at t = 4", lo = 0, hi = 4),
+  list(name = "interval-censored in (3, 6]", lo = 3, hi = 6)
+)
+lev <- vapply(panels, `[[`, character(1), "name")
+dens_df <- do.call(rbind, lapply(panels, function(p) {
+  data.frame(t = tt, f = f_t, panel = factor(p$name, levels = lev))
+}))
+shade_df <- do.call(rbind, lapply(panels, function(p) {
+  if (is.na(p$lo)) return(NULL)
+  keep <- tt >= p$lo & tt <= p$hi
+  data.frame(t = tt[keep], f = f_t[keep], panel = factor(p$name, levels = lev))
+}))
+bar_df <- data.frame(t = 4, f = dweibull(4, 1.5, 5), panel = factor(lev[1], levels = lev))
+ggplot(dens_df, aes(t, f)) +
+  geom_area(data = shade_df, fill = "#4477AA", alpha = 0.35) +
+  geom_line(linewidth = 0.8, color = "grey30") +
+  geom_segment(data = bar_df, aes(x = t, xend = t, y = 0, yend = f),
+               color = "#EE6677", linewidth = 1.5) +
+  facet_wrap(~panel, nrow = 1) +
+  labs(x = "time t", y = "density f(t)")
+```
+
+![What each censoring status contributes to the likelihood, for a
+Weibull event-time density. An observed event contributes the density at
+its time (the bar); a right-censored patient the area beyond the
+censoring time, S(t); a left-censored one the area before it, 1 - S(t);
+an interval-censored one the area between the bounds, S(t_L) -
+S(t_R).](images/mathematical-foundations/censoring-contributions-1.png)
+
+``` r
+contrib <- c(event = dweibull(4, 1.5, 5),
+             right = pweibull(4, 1.5, 5, lower.tail = FALSE),
+             left = pweibull(4, 1.5, 5),
+             interval = pweibull(3, 1.5, 5, lower.tail = FALSE) -
+               pweibull(6, 1.5, 5, lower.tail = FALSE))
+round(contrib, 3)
+```
+
+       event    right     left interval 
+       0.131    0.489    0.511    0.360 
+
+``` r
+stopifnot(abs(contrib["right"] + contrib["left"] - 1) < 1e-12)
+```
 
 **Delayed entry** (left truncation) handles patients who enter the risk
 set only at some time $`t_{\text{entry}} > 0`$ (for example, time since
@@ -1994,7 +2797,7 @@ S(t) = \exp\!\big(-(t/\sigma)^k\big),
 h(t) = \frac{k}{\sigma}\Big(\frac{t}{\sigma}\Big)^{k-1},
 \qquad
 H(t) = (t/\sigma)^k .
- \qquad(25)
+ \qquad(30)
 ```
 
 > [!TIP]
@@ -2054,7 +2857,7 @@ baseline hazard and cumulative hazard as
 h_0(t) = \sum_{j=1}^{J} s_j\, M_j(t),
 \qquad
 H_0(t) = \sum_{j=1}^{J} s_j\, I_j(t),
- \qquad(26)
+ \qquad(31)
 ```
 
 where $`I_j(t) = \int_0^t M_j(u)\,\mathrm{d}u`$ is the integrated M-spline
@@ -2071,7 +2874,7 @@ by the **softmax** transform,
 s = \mathrm{softmax}(0, \ell_1, \dots, \ell_{J-1}),
 \qquad
 \mathrm{softmax}(z)_j = \frac{e^{z_j}}{\sum_k e^{z_k}},
- \qquad(27)
+ \qquad(32)
 ```
 
 with the first log-ratio pinned to 0 for identifiability (in Stan,
@@ -2190,12 +2993,12 @@ integration points, on the natural scale, via log-sum-exp:
 = \log\!\Big(\frac{1}{M}\sum_{m=1}^{M}
    L_{\mathrm{status}(j)}\big(t_j \,\big|\,
    \mu_{\mathrm{cmp}} + \tilde x_m^\top \beta\big)\Big),
- \qquad(28)
+ \qquad(33)
 ```
 
 which is the survival analogue of
-[Equation 20](#eq-pbar) (binomial) and
-[Equation 22](#eq-logmeanexp) (Poisson):
+[Equation 25](#eq-pbar) (binomial) and
+[Equation 27](#eq-logmeanexp) (Poisson):
 each pseudo-patient is a mixture over the unknown covariates they might
 have had, weighted equally across the integration grid. In the Stan code
 this is `agd_ll[j] = log_sum_exp(ll) - log(n_int)`, and every
@@ -2307,7 +3110,7 @@ log posterior, up to a constant, is
   \log \mathrm{Bin}\!\big(r_k \mid n_k, \bar p_{\mathrm{cmp},k}\big)}_{\text{AgD likelihood}}
 \;+\;
 \underbrace{\log p(\mu_{\mathrm{idx}}) + \log p(\mu_{\mathrm{cmp}}) + \log p(\beta)}_{\text{priors}} .
- \qquad(29)
+ \qquad(34)
 ```
 
 Read left to right, this is the whole document in one line: the IPD term
@@ -2316,7 +3119,7 @@ is the GLM of Part I
 [Equation 13](#eq-ipd)); the
 $`\bar p_{\mathrm{cmp},k}`$ inside the AgD term is the integral of
 [Section 9](#sec-integration) evaluated
-on the grid ([Equation 20](#eq-pbar));
+on the grid ([Equation 25](#eq-pbar));
 and the prior terms are those of
 [Section 12](#sec-priors). For the other
 families, swap the two likelihood terms for their
@@ -2339,7 +3142,7 @@ Part IV. The pipeline, end to end:
 2.  **Model.** `mlumr()` assembles 2 for the chosen family, link, and
     SPFA/relaxed model.
 3.  **Fit.** Stan samples the posterior by Hamiltonian Monte Carlo
-    ([Section 5.2](#sec-mcmc)).
+    ([Section 5.3](#sec-mcmc)).
 4.  **Draws out.** Every estimand
     ([Section 14](#sec-estimands)) and
     every diagnostic
@@ -2352,7 +3155,7 @@ Part IV. The pipeline, end to end:
 # 14 From draws to answers: the estimands
 
 A fitted model is a matrix of posterior draws
-([Section 5.3](#sec-returns)). An
+([Section 5.6](#sec-returns)). An
 **estimand** is a specific number we want, computed from those draws.
 This section defines every estimand `mlumr` reports and shows how each
 comes out of the four-cell table of
@@ -2374,7 +3177,7 @@ treatment in one population:
 ```math
 \bar\theta_{t, P} = \frac{1}{|P|}\sum_{x \in P}
   g^{-1}\!\big(\mu_t + x^\top \beta_t\big),
- \qquad(30)
+ \qquad(35)
 ```
 
 where the index population is represented by the IPD covariates and the
@@ -2384,7 +3187,7 @@ represents: its sample size for binomial and normal rows, its exposure
 for Poisson rows), $`\mu_t`$ is the intercept of treatment $`t`$, and
 $`\beta_t`$ is the shared $`\beta`$ (SPFA) or the treatment-specific one
 (relaxed). Computing
-[Equation 30](#eq-cell) for all four
+[Equation 35](#eq-cell) for all four
 cells, on every draw, yields four columns of draws; every estimand below
 is a contrast of two cells in the same population (the same column of
 [Table 3](#tbl-fourcells)), summarized
@@ -2397,7 +3200,7 @@ handled correctly and no delta method is needed.
 ## 14.2 Binomial estimands
 
 For binary outcomes, with $`p_{t,P}`$ the cell probability of
-[Equation 30](#eq-cell), each population
+[Equation 35](#eq-cell), each population
 $`P`$ yields three estimands:
 
 <a id="eq-binomial-estimands"></a>
@@ -2408,7 +3211,7 @@ $`P`$ yields three estimands:
 \mathrm{RD}_P = p_{\mathrm{idx},P} - p_{\mathrm{cmp},P},
 \quad
 \mathrm{RR}_P = \frac{p_{\mathrm{idx},P}}{p_{\mathrm{cmp},P}} .
- \qquad(31)
+ \qquad(36)
 ```
 
 A deliberate design choice: the log odds ratio is **always** computed
@@ -2460,14 +3263,14 @@ hazards.
   one shape and one coefficient vector are shared.
 - **Marginal survival curves.** $`\bar S_{t,P}(\cdot)`$, each cell’s
   population-averaged survival curve, the survival analogue of
-  [Equation 30](#eq-cell).
+  [Equation 35](#eq-cell).
 - **Marginal hazard.** The population hazard is *survivor-weighted*, not
   a plain average, because at time $`t`$ only those still at risk
   contribute: <a id="eq-marginal-hazard"></a>
 
 ```math
 \bar h(t) = \frac{\mathbb{E}_x[h(t \mid x) S(t \mid x)]}{\mathbb{E}_x[S(t \mid x)]} .
-   \qquad(32)
+   \qquad(37)
 ```
 - **Time-varying marginal log hazard ratio.**
   $`\log\big(\bar h_{\mathrm{idx}}(t) / \bar h_{\mathrm{cmp}}(t)\big)`$,
@@ -2548,7 +3351,7 @@ estimands so these differences remain visible ([D. M. Phillippo et al.
 # 15 Computational reparameterizations
 
 Two transformations make the sampler of
-[Section 5.2](#sec-mcmc) faster and more
+[Section 5.3](#sec-mcmc) faster and more
 reliable. Both preserve the linear predictor algebra. The thin QR
 transform also preserves the prior because the package evaluates priors
 on the recovered coefficients. Centering changes which intercept a fixed
@@ -2573,16 +3376,70 @@ intercept leaves every linear predictor,
 
 ```math
 \mu + x^\top \beta = \underbrace{(\mu + \bar x^\top \beta)}_{\text{new intercept}} + (x - \bar x)^\top \beta,
- \qquad(33)
+ \qquad(38)
 ```
 
 and therefore every cell of
-[Equation 30](#eq-cell), unchanged.
+[Equation 35](#eq-cell), unchanged.
 However, `mlumr` places the supplied intercept prior on the centered
 intercept. Unless that prior is transformed jointly with the slopes,
 `center = TRUE` and `center = FALSE` can induce different priors and
 different posteriors. The package stores $`\bar x`$ so that `predict()`
 can map raw covariate values back onto the model scale.
+
+``` r
+age_raw <- 60 + 8 * x                    # the covariate of Section 5, in years
+log_post_raw <- function(mu, beta) {
+  eta <- mu + beta * age_raw
+  sum(y * eta - log1p(exp(eta))) - 0.5 * (mu / 10)^2 - 0.5 * (beta / 2.5)^2
+}
+grid_post <- function(f, mu_seq, beta_seq) {
+  lp <- outer(mu_seq, beta_seq, Vectorize(f))
+  d <- exp(lp - max(lp))
+  data.frame(mu = rep(mu_seq, times = length(beta_seq)),
+             beta = rep(beta_seq, each = length(mu_seq)),
+             density = as.vector(d / sum(d)))
+}
+raw_df <- grid_post(log_post_raw, seq(-16, -4, length.out = 121),
+                    seq(0.06, 0.26, length.out = 121))
+cen_df <- grid_post(function(m, b) log_post(c(m, b)), seq(-1.5, 0.5, length.out = 121),
+                    seq(0, 2, length.out = 121))
+param_levels <- c("raw covariate (age in years)", "centered covariate")
+both <- rbind(cbind(raw_df, parameterization = param_levels[1]),
+              cbind(cen_df, parameterization = param_levels[2]))
+both$parameterization <- factor(both$parameterization, levels = param_levels)
+# Scale each panel to its own peak so both show the same contour levels.
+both$density <- ave(both$density, both$parameterization, FUN = function(d) d / max(d))
+ggplot(both, aes(mu, beta, z = density)) +
+  geom_contour(color = "#4477AA", bins = 8) +
+  facet_wrap(~parameterization, scales = "free") +
+  labs(x = expression(mu), y = expression(beta))
+```
+
+![Why centering helps, on the logistic example of Section 5. Left: the
+posterior of intercept and slope when the covariate is age in years
+(mean 60); the two parameters are almost perfectly correlated and the
+posterior is a long thin ridge that a sampler must travel along. Right:
+the same model with age centered at its mean; the ridge becomes a round
+hill. The likelihood is identical in both, only the parameterization
+changed.](images/mathematical-foundations/centering-figure-1.png)
+
+``` r
+post_cor <- function(d) {
+  m_mu <- sum(d$density * d$mu)
+  m_b <- sum(d$density * d$beta)
+  sum(d$density * (d$mu - m_mu) * (d$beta - m_b)) /
+    sqrt(sum(d$density * (d$mu - m_mu)^2) * sum(d$density * (d$beta - m_b)^2))
+}
+round(c(correlation_raw = post_cor(raw_df), correlation_centered = post_cor(cen_df)), 3)
+```
+
+         correlation_raw correlation_centered 
+                  -0.995               -0.125 
+
+``` r
+stopifnot(abs(post_cor(raw_df)) > 0.9, abs(post_cor(cen_df)) < 0.5)
+```
 
 <a id="sec-qr"></a>
 
@@ -2602,7 +3459,7 @@ and the original coefficients recovered afterward:
 D = QR, \qquad
 \eta = D\beta = Q\,(R\beta) = Q\tilde\beta, \qquad
 \beta = R^{-1}\tilde\beta .
- \qquad(34)
+ \qquad(39)
 ```
 
 `mlumr` scales $`Q`$ by $`\sqrt{N - 1}`$ (and $`R`$ correspondingly) so the
@@ -2680,7 +3537,7 @@ has approximate standard error
 
 ```math
 \mathrm{se}\big(f(\hat\theta)\big) \approx \big|f'(\hat\theta)\big|\,\mathrm{se}(\hat\theta),
- \qquad(35)
+ \qquad(40)
 ```
 
 a first-order Taylor expansion: near $`\hat\theta`$ the function looks
@@ -2702,7 +3559,7 @@ the logit link the log odds ratio standard error is the textbook
 
 ```math
 \mathrm{se}(\widehat{\mathrm{LOR}}) = \sqrt{\frac{1}{a} + \frac{1}{b} + \frac{1}{c} + \frac{1}{d}}
- \qquad(36)
+ \qquad(41)
 ```
 
 from the four cell counts (with analogous formulas for risk ratio, risk
@@ -2773,7 +3630,7 @@ the model that defined it. `mlumr` exposes the standard checks.
 ## 17.1 Convergence: Rhat and effective sample size
 
 The sampler runs several chains
-([Section 5.2](#sec-mcmc)). **Rhat**
+([Section 5.3](#sec-mcmc)). **Rhat**
 compares the variance *between* chains to the variance *within* chains:
 if the chains have mixed and forgotten their starting points, the two
 variances agree and Rhat is near 1. Values above 1.01 ([Vehtari et al.
@@ -2781,7 +3638,9 @@ variances agree and Rhat is near 1. Values above 1.01 ([Vehtari et al.
 `mlumr` warns above 1.01 and more strongly above 1.05. The **effective
 sample size** estimates how many genuinely independent draws the
 autocorrelated chain is worth; small values mean wide Monte Carlo error
-on the posterior summaries. Both are reported per parameter.
+on the posterior summaries. Both are computed as in
+[Section 5.5](#sec-bayes-diagnostics) and
+reported per parameter.
 
 <a id="sec-model-comparison"></a>
 
@@ -2804,7 +3663,7 @@ variance-based effective number of parameters ([Gelman et al.
 p_D = \tfrac{1}{2}\mathrm{Var}(D),
 \qquad
 \mathrm{DIC} = \bar D + p_D,
- \qquad(37)
+ \qquad(42)
 ```
 
 (in `R/diagnostics.R`, `pD <- 0.5 * var(D)`), which is more stable for
@@ -2868,7 +3727,7 @@ Putting all five parts together, an ML-UMR analysis is one path:
 2.  **Fit the model.** `mlumr()` assembles the joint posterior
     2)  for the chosen family, link, and SPFA or relaxed model, and Stan
         samples it
-        ([Section 5.2](#sec-mcmc)).
+        ([Section 5.3](#sec-mcmc)).
 3.  **Read the estimands.** `marginal_effects()` and `predict()` report
     the four-cell contrasts of
     [Section 14](#sec-estimands), per
@@ -2915,21 +3774,21 @@ Table 9: Equation-to-code crosswalk.
 | Equation | What it says | Code location |
 |:---|:---|:---|
 | [Equation 13](#eq-ipd) | IPD GLM, $`g(\mathbb{E}[y]) = \mu_{\mathrm{idx}} + x^\top\beta`$ | `inst/stan/mlumr_binary_spfa.stan` (transformed parameters, `eta_ipd`) |
-| [Equation 16](#eq-agd), [Equation 20](#eq-pbar) | binomial AgD, $`\bar p_{\mathrm{cmp}} = \mathrm{mean}(g^{-1})`$ | `inst/stan/include/binary_functions.stan`: `integrated_binomial_lpmf()` |
-| [Equation 21](#eq-agd-normal) | normal AgD likelihood | `mlumr_normal_spfa.stan`: `y_agd[k] ~ normal(theta_agd_bar, se_agd[k])` |
-| [Equation 22](#eq-logmeanexp) | Poisson AgD log-sum-exp | `mlumr_poisson_spfa.stan`: `log_lambda_agd_bar` |
-| [Equation 24](#eq-s-exp-h), [Table 6](#tbl-censoring) | survival likelihood by status | `inst/stan/include/survival_functions.stan` (`surv_ll_status`) |
-| [Equation 28](#eq-agd-survival) | integrated pseudo-IPD likelihood | `mlumr_survival_spfa.stan`: `agd_ll[j] = log_sum_exp(ll) - log(n_int)` |
-| [Equation 26](#eq-mspline), [Equation 27](#eq-softmax) | M-spline hazard, simplex | `mlumr_survival_mspline_spfa.stan`: `scoef = softmax(append_row(0, lscoef))` |
-| [Equation 17](#eq-invcdf), [Equation 18](#eq-gausscopula) | Sobol, copula, quantile transform | `R/integration.R`: `.generate_copula_uniforms()` (Sobol points, Cholesky factor of $`\Omega`$), `.transform_integration_points()` |
-| [Equation 19](#eq-spearman-adjust) | Spearman to copula correlation | `R/utils.R`: `cor_adjust_spearman()` |
-| [Equation 33](#eq-centering) | covariate centering | `R/mlumr.R`: `.mlumr_center_covariates()` |
-| [Equation 34](#eq-qr) | thin QR reparameterization | `R/mlumr.R`: `.mlumr_qr_design()`; Stan `allbeta = R_inv * beta_tilde` |
-| [Equation 31](#eq-binomial-estimands) | LOR (always logit), RD, RR | `mlumr_binary_spfa.stan` (generated quantities, `lor_*` from the log event and non-event probabilities) |
-| [Equation 32](#eq-marginal-hazard) | survivor-weighted marginal hazard | `survival_functions.stan`: `log_mean_haz()`; `survival_mspline_functions.stan`: `mspline_log_mean_haz()` |
+| [Equation 21](#eq-agd), [Equation 25](#eq-pbar) | binomial AgD, $`\bar p_{\mathrm{cmp}} = \mathrm{mean}(g^{-1})`$ | `inst/stan/include/binary_functions.stan`: `integrated_binomial_lpmf()` |
+| [Equation 26](#eq-agd-normal) | normal AgD likelihood | `mlumr_normal_spfa.stan`: `y_agd[k] ~ normal(theta_agd_bar, se_agd[k])` |
+| [Equation 27](#eq-logmeanexp) | Poisson AgD log-sum-exp | `mlumr_poisson_spfa.stan`: `log_lambda_agd_bar` |
+| [Equation 29](#eq-s-exp-h), [Table 6](#tbl-censoring) | survival likelihood by status | `inst/stan/include/survival_functions.stan` (`surv_ll_status`) |
+| [Equation 33](#eq-agd-survival) | integrated pseudo-IPD likelihood | `mlumr_survival_spfa.stan`: `agd_ll[j] = log_sum_exp(ll) - log(n_int)` |
+| [Equation 31](#eq-mspline), [Equation 32](#eq-softmax) | M-spline hazard, simplex | `mlumr_survival_mspline_spfa.stan`: `scoef = softmax(append_row(0, lscoef))` |
+| [Equation 22](#eq-invcdf), [Equation 23](#eq-gausscopula) | Sobol, copula, quantile transform | `R/integration.R`: `.generate_copula_uniforms()` (Sobol points, Cholesky factor of $`\Omega`$), `.transform_integration_points()` |
+| [Equation 24](#eq-spearman-adjust) | Spearman to copula correlation | `R/utils.R`: `cor_adjust_spearman()` |
+| [Equation 38](#eq-centering) | covariate centering | `R/mlumr.R`: `.mlumr_center_covariates()` |
+| [Equation 39](#eq-qr) | thin QR reparameterization | `R/mlumr.R`: `.mlumr_qr_design()`; Stan `allbeta = R_inv * beta_tilde` |
+| [Equation 36](#eq-binomial-estimands) | LOR (always logit), RD, RR | `mlumr_binary_spfa.stan` (generated quantities, `lor_*` from the log event and non-event probabilities) |
+| [Equation 37](#eq-marginal-hazard) | survivor-weighted marginal hazard | `survival_functions.stan`: `log_mean_haz()`; `survival_mspline_functions.stan`: `mspline_log_mean_haz()` |
 | RMST ([Section 14.4](#sec-est-survival)) | trapezoidal rule on $`\bar S(t)`$ | `survival_functions.stan`: `rmst_param()`; `survival_mspline_functions.stan`: `mspline_rmst()` |
-| [Equation 37](#eq-dic) | DIC, $`p_D = \tfrac12\mathrm{Var}(D)`$ | `R/diagnostics.R`: `pD <- 0.5 * var(D)` |
-| [Equation 36](#eq-naive-lor-se), [Equation 35](#eq-delta) | naive contrasts, delta method | `R/naive.R` |
+| [Equation 42](#eq-dic) | DIC, $`p_D = \tfrac12\mathrm{Var}(D)`$ | `R/diagnostics.R`: `pD <- 0.5 * var(D)` |
+| [Equation 41](#eq-naive-lor-se), [Equation 40](#eq-delta) | naive contrasts, delta method | `R/naive.R` |
 | (STC standardization) | Comparator-population G-computation | `R/stc.R` |
 
 </div>
@@ -2952,8 +3811,8 @@ Table 10: Notation used in this document.
 | $`g`$, $`g^{-1}`$ | link and inverse-link function |
 | $`f_{\mathrm{cmp}}(x)`$ | comparator covariate density |
 | $`\tilde x_m`$, $`M`$ | integration point $`m`$, number of points (`n_int`) |
-| $`\bar\theta_{\mathrm{cmp}}`$ | model-implied comparator mean outcome ([Equation 16](#eq-agd)) |
-| $`\bar p_{\mathrm{cmp}}`$ | average comparator event probability ([Equation 20](#eq-pbar)) |
+| $`\bar\theta_{\mathrm{cmp}}`$ | model-implied comparator mean outcome ([Equation 21](#eq-agd)) |
+| $`\bar p_{\mathrm{cmp}}`$ | average comparator event probability ([Equation 25](#eq-pbar)) |
 | $`\Omega`$, $`\rho_S`$ | copula correlation matrix, Spearman correlation |
 | $`S(t), h(t), H(t)`$ | survival, hazard, cumulative hazard |
 | $`h_0(t)`$, $`M_j(t)`$, $`I_j(t)`$ | baseline hazard, M-spline and I-spline basis |
@@ -3033,15 +3892,15 @@ sessionInfo()
     [1] splines2_0.5.4    randtoolbox_2.0.5 rngWELL_0.10-10   ggplot2_4.0.3    
 
     loaded via a namespace (and not attached):
-     [1] patchwork_1.3.2    vctrs_0.7.3        cli_3.6.6          knitr_1.51        
-     [5] rlang_1.3.0        xfun_0.60          otel_0.2.0         generics_0.1.4    
-     [9] S7_0.2.2           jsonlite_2.0.0     labeling_0.4.3     glue_1.8.1        
-    [13] htmltools_0.5.9    scales_1.4.0       rmarkdown_2.32     grid_4.6.0        
-    [17] tibble_3.3.1       evaluate_1.0.5     fastmap_1.2.0      yaml_2.3.12       
-    [21] lifecycle_1.0.5    compiler_4.6.0     dplyr_1.2.1        RColorBrewer_1.1-3
-    [25] Rcpp_1.1.2         pkgconfig_2.0.3    farver_2.1.2       digest_0.6.39     
-    [29] R6_2.6.1           tidyselect_1.2.1   pillar_1.11.1      magrittr_2.0.5    
-    [33] withr_3.0.3        tools_4.6.0        gtable_0.3.6      
+     [1] gtable_0.3.6       jsonlite_2.0.0     dplyr_1.2.1        compiler_4.6.0    
+     [5] tidyselect_1.2.1   Rcpp_1.1.2         scales_1.4.0       yaml_2.3.12       
+     [9] fastmap_1.2.0      R6_2.6.1           labeling_0.4.3     generics_0.1.4    
+    [13] patchwork_1.3.2    isoband_0.3.0      knitr_1.51         tibble_3.3.1      
+    [17] pillar_1.11.1      RColorBrewer_1.1-3 rlang_1.3.0        xfun_0.60         
+    [21] S7_0.2.2           otel_0.2.0         cli_3.6.6          withr_3.0.3       
+    [25] magrittr_2.0.5     digest_0.6.39      grid_4.6.0         lifecycle_1.0.5   
+    [29] vctrs_0.7.3        evaluate_1.0.5     glue_1.8.1         farver_2.1.2      
+    [33] rmarkdown_2.32     tools_4.6.0        pkgconfig_2.0.3    htmltools_0.5.9   
 
 <div id="refs" class="references csl-bib-body hanging-indent"
 entry-spacing="0">

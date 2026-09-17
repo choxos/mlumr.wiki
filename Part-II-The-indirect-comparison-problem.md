@@ -93,7 +93,9 @@ price of the disconnected network.
 A useful mental object for the whole document: a 2 by 2 table of
 *treatment* by *population*.
 
-<div id="tbl-fourcells">
+<a id="tbl-fourcells"></a>
+
+<div>
 
 Table 3: The four treatment-by-population cells. Data fill the diagonal;
 the model fills the off-diagonal; a fair comparison contrasts two cells
@@ -284,7 +286,9 @@ patient*. That phenomenon is non-collapsibility.
 Take one binary covariate splitting the population 50/50, and the
 following true response probabilities:
 
-<div id="tbl-noncollapse">
+<a id="tbl-noncollapse"></a>
+
+<div>
 
 Table 4: A population in which the conditional odds ratio is exactly 3.5
 in both strata.
@@ -346,7 +350,9 @@ collapsible (a direct consequence of the linearity of expectation,
 [Section 2.4](Part-I-Foundations#sec-expectation)); the
 table’s odds ratio is not.
 
-<div id="tbl-collapsibility">
+<a id="tbl-collapsibility"></a>
+
+<div>
 
 Table 5: The collapsibility scoreboard ([Remiro-Azocar, Heath, and Baio
 2021](Appendices#ref-RemiroAzocar2021)).

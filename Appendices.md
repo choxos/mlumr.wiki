@@ -6,7 +6,9 @@ Each displayed equation maps to the package code that implements it. The
 locations refer to the development version of `mlumr`; search for the
 quoted expression if the file has moved.
 
-<div id="tbl-crosswalk">
+<a id="tbl-crosswalk"></a>
+
+<div>
 
 Table 9: Equation-to-code crosswalk.
 
@@ -34,7 +36,9 @@ Table 9: Equation-to-code crosswalk.
 
 # Appendix B: Notation glossary
 
-<div id="tbl-notation">
+<a id="tbl-notation"></a>
+
+<div>
 
 Table 10: Notation used in this document.
 
@@ -70,7 +74,9 @@ distributions rescale time. Auxiliary shape and scale parameters carry
 half-normal priors by default
 ([Section 12](Part-III-The-model#sec-priors)).
 
-<div id="tbl-survdist">
+<a id="tbl-survdist"></a>
+
+<div>
 
 Table 11: The nine parametric survival distributions. $`k`$ is a shape,
 $`\gamma`$ the Gompertz rate, $`\sigma`$ a log-scale SD, $`\kappa`$ a gamma
@@ -146,7 +152,9 @@ sessionInfo()
 <div id="refs" class="references csl-bib-body hanging-indent"
 entry-spacing="0">
 
-<div id="ref-Bucher1997" class="csl-entry">
+<a id="ref-Bucher1997"></a>
+
+<div class="csl-entry">
 
 Bucher, Heiner C., Gordon H. Guyatt, Lauren E. Griffith, and Stephen D.
 Walter. 1997. “The Results of Direct and Indirect Treatment Comparisons
@@ -156,14 +164,18 @@ Epidemiology* 50 (6): 683–91.
 
 </div>
 
-<div id="ref-Caflisch1998" class="csl-entry">
+<a id="ref-Caflisch1998"></a>
+
+<div class="csl-entry">
 
 Caflisch, Russel E. 1998. “Monte Carlo and Quasi-Monte Carlo Methods.”
 *Acta Numerica* 7: 1–49. <https://doi.org/10.1017/S0962492900002804>.
 
 </div>
 
-<div id="ref-Carpenter2017" class="csl-entry">
+<a id="ref-Carpenter2017"></a>
+
+<div class="csl-entry">
 
 Carpenter, Bob, Andrew Gelman, Matthew D. Hoffman, Daniel Lee, Ben
 Goodrich, Michael Betancourt, Marcus A. Brubaker, Jiqiang Guo, Peter Li,
@@ -173,7 +185,9 @@ and Allen Riddell. 2017. “Stan: A Probabilistic Programming Language.”
 
 </div>
 
-<div id="ref-ChandlerIshak2025" class="csl-entry">
+<a id="ref-ChandlerIshak2025"></a>
+
+<div class="csl-entry">
 
 Chandler, C., and K. J. Ishak. 2025. “Anchors Away: Navigating
 Unanchored Indirect Comparisons with Multilevel Unanchored
@@ -181,7 +195,9 @@ Meta-Regression.” ISPOR Europe, Glasgow, UK; abstract MSR28.
 
 </div>
 
-<div id="ref-ChandlerIshak2026" class="csl-entry">
+<a id="ref-ChandlerIshak2026"></a>
+
+<div class="csl-entry">
 
 ———. 2026. “Surviving Unanchored Indirect Comparisons: An Extension of
 Multilevel Unanchored Meta-Regression (ML-UMR) for Survival Analyses.”
@@ -189,7 +205,9 @@ ISPOR, Philadelphia, PA, USA; abstract MSR131; Value in Health.
 
 </div>
 
-<div id="ref-TSD2" class="csl-entry">
+<a id="ref-TSD2"></a>
+
+<div class="csl-entry">
 
 Dias, S., N. J. Welton, A. J. Sutton, and A. E. Ades. 2011. “NICE DSU
 Technical Support Document 2: A Generalised Linear Modelling Framework
@@ -199,14 +217,18 @@ Trials.” National Institute for Health and Care Excellence.
 
 </div>
 
-<div id="ref-Gelman2004" class="csl-entry">
+<a id="ref-Gelman2004"></a>
+
+<div class="csl-entry">
 
 Gelman, Andrew, John B. Carlin, Hal S. Stern, and Donald B. Rubin. 2004.
 *Bayesian Data Analysis*. 2nd ed. Chapman; Hall/CRC.
 
 </div>
 
-<div id="ref-Gelman2008" class="csl-entry">
+<a id="ref-Gelman2008"></a>
+
+<div class="csl-entry">
 
 Gelman, Andrew, Aleks Jakulin, Maria Grazia Pittau, and Yu-Sung Su.
 2008. “A Weakly Informative Default Prior Distribution for Logistic and
@@ -215,7 +237,9 @@ Other Regression Models.” *The Annals of Applied Statistics* 2 (4):
 
 </div>
 
-<div id="ref-Guyot2012" class="csl-entry">
+<a id="ref-Guyot2012"></a>
+
+<div class="csl-entry">
 
 Guyot, Patricia, A. E. Ades, Mario J. N. M. Ouwens, and Nicky J. Welton.
 2012. “Enhanced Secondary Analysis of Survival Data: Reconstructing the
@@ -224,7 +248,9 @@ Methodology* 12: 9. <https://doi.org/10.1186/1471-2288-12-9>.
 
 </div>
 
-<div id="ref-HoffmanGelman2014" class="csl-entry">
+<a id="ref-HoffmanGelman2014"></a>
+
+<div class="csl-entry">
 
 Hoffman, Matthew D., and Andrew Gelman. 2014. “The No-U-Turn Sampler:
 Adaptively Setting Path Lengths in Hamiltonian Monte Carlo.” *Journal of
@@ -232,7 +258,9 @@ Machine Learning Research* 15: 1593–623.
 
 </div>
 
-<div id="ref-Jackson2023" class="csl-entry">
+<a id="ref-Jackson2023"></a>
+
+<div class="csl-entry">
 
 Jackson, Christopher. 2023. “<span class="nocase">survextrap</span>: A
 Package for Flexible and Transparent Survival Extrapolation.” *BMC
@@ -241,7 +269,9 @@ Medical Research Methodology* 23: 282.
 
 </div>
 
-<div id="ref-JoeKuo2008" class="csl-entry">
+<a id="ref-JoeKuo2008"></a>
+
+<div class="csl-entry">
 
 Joe, Stephen, and Frances Y. Kuo. 2008. “Constructing Sobol’ Sequences
 with Better Two-Dimensional Projections.” *SIAM Journal on Scientific
@@ -249,7 +279,9 @@ Computing* 30 (5): 2635–54. <https://doi.org/10.1137/070709359>.
 
 </div>
 
-<div id="ref-KurowickaCooke2006" class="csl-entry">
+<a id="ref-KurowickaCooke2006"></a>
+
+<div class="csl-entry">
 
 Kurowicka, Dorota, and Roger M. Cooke. 2006. *Uncertainty Analysis with
 High Dimensional Dependence Modelling*. Wiley.
@@ -257,7 +289,9 @@ High Dimensional Dependence Modelling*. Wiley.
 
 </div>
 
-<div id="ref-Leahy2019" class="csl-entry">
+<a id="ref-Leahy2019"></a>
+
+<div class="csl-entry">
 
 Leahy, Joy, and Cathal Walsh. 2019. “Assessing the Impact of a
 Matching-Adjusted Indirect Comparison in a Bayesian Network
@@ -266,7 +300,9 @@ Meta-Analysis.” *Research Synthesis Methods* 10 (4): 546–68.
 
 </div>
 
-<div id="ref-LebrunDutfoy2009" class="csl-entry">
+<a id="ref-LebrunDutfoy2009"></a>
+
+<div class="csl-entry">
 
 Lebrun, Régis, and Anne Dutfoy. 2009. “An Innovating Analysis of the
 Nataf Transformation from the Copula Viewpoint.” *Probabilistic
@@ -275,7 +311,9 @@ Engineering Mechanics* 24 (3): 312–20.
 
 </div>
 
-<div id="ref-Phillippo2016" class="csl-entry">
+<a id="ref-Phillippo2016"></a>
+
+<div class="csl-entry">
 
 Phillippo, D. M., A. E. Ades, S. Dias, S. Palmer, K. R. Abrams, and N.
 J. Welton. 2016. “NICE DSU Technical Support Document 18: Methods for
@@ -284,7 +322,9 @@ Decision Support Unit. <https://sheffield.ac.uk/nice-dsu>.
 
 </div>
 
-<div id="ref-Phillippo2020" class="csl-entry">
+<a id="ref-Phillippo2020"></a>
+
+<div class="csl-entry">
 
 Phillippo, D. M., S. Dias, A. E. Ades, M. Belger, A. Brnabic, A.
 Schacht, D. Saure, Z. Kadziola, and N. J. Welton. 2020. “Multilevel
@@ -294,7 +334,9 @@ Society)* 183 (3): 1189–1210. <https://doi.org/10.1111/rssa.12579>.
 
 </div>
 
-<div id="ref-Phillippo2026mspline" class="csl-entry">
+<a id="ref-Phillippo2026mspline"></a>
+
+<div class="csl-entry">
 
 Phillippo, D. M., A. Sadek, H. Pedder, and N. J. Welton. 2026. “Network
 Meta-Analysis of Survival Outcomes with Non-Proportional Hazards Using
@@ -303,7 +345,9 @@ Medicine* 45 (18–19): e70695. <https://doi.org/10.1002/sim.70695>.
 
 </div>
 
-<div id="ref-PhillippoThesis2019" class="csl-entry">
+<a id="ref-PhillippoThesis2019"></a>
+
+<div class="csl-entry">
 
 Phillippo, David M. 2019. “Calibration of Treatment Effects in Network
 Meta-Analysis Using Individual Patient Data.” PhD thesis, University of
@@ -311,7 +355,9 @@ Bristol.
 
 </div>
 
-<div id="ref-Phillippo2018" class="csl-entry">
+<a id="ref-Phillippo2018"></a>
+
+<div class="csl-entry">
 
 Phillippo, David M., A. E. Ades, Sofia Dias, Stephen Palmer, Keith R.
 Abrams, and Nicky J. Welton. 2018. “Methods for Population-Adjusted
@@ -320,7 +366,9 @@ Making* 38 (2): 200–211. <https://doi.org/10.1177/0272989X17725740>.
 
 </div>
 
-<div id="ref-Ramsay1988" class="csl-entry">
+<a id="ref-Ramsay1988"></a>
+
+<div class="csl-entry">
 
 Ramsay, J. O. 1988. “Monotone Regression Splines in Action.”
 *Statistical Science* 3 (4): 425–41.
@@ -328,7 +376,9 @@ Ramsay, J. O. 1988. “Monotone Regression Splines in Action.”
 
 </div>
 
-<div id="ref-RemiroAzocar2021" class="csl-entry">
+<a id="ref-RemiroAzocar2021"></a>
+
+<div class="csl-entry">
 
 Remiro-Azocar, Antonio, Anna Heath, and Gianluca Baio. 2021. “Methods
 for Population Adjustment with Limited Access to Individual Patient
@@ -337,7 +387,9 @@ Data: A Review and Simulation Study.” *Research Synthesis Methods* 12
 
 </div>
 
-<div id="ref-RemiroAzocar2022" class="csl-entry">
+<a id="ref-RemiroAzocar2022"></a>
+
+<div class="csl-entry">
 
 ———. 2022. “Parametric g-Computation for Compatible Indirect Treatment
 Comparisons with Limited Individual Patient Data.” *Research Synthesis
@@ -345,7 +397,9 @@ Methods* 13 (6): 716–44. <https://doi.org/10.1002/jrsm.1565>.
 
 </div>
 
-<div id="ref-Ren2024" class="csl-entry">
+<a id="ref-Ren2024"></a>
+
+<div class="csl-entry">
 
 Ren, Shijie, Sa Ren, Nicky J. Welton, and Mark Strong. 2024. “Advancing
 Unanchored Simulated Treatment Comparisons: A Novel Implementation and
@@ -354,7 +408,9 @@ Simulation Study.” *Research Synthesis Methods* 15 (4): 657–70.
 
 </div>
 
-<div id="ref-RoystonParmar2002" class="csl-entry">
+<a id="ref-RoystonParmar2002"></a>
+
+<div class="csl-entry">
 
 Royston, Patrick, and Mahesh K. B. Parmar. 2002. “Flexible Parametric
 Proportional-Hazards and Proportional-Odds Models for Censored Survival
@@ -364,7 +420,9 @@ Treatment Effects.” *Statistics in Medicine* 21 (15): 2175–97.
 
 </div>
 
-<div id="ref-Signorovitch2010" class="csl-entry">
+<a id="ref-Signorovitch2010"></a>
+
+<div class="csl-entry">
 
 Signorovitch, James E., Eric Q. Wu, Andrew P. Yu, Charles M. Gerrits,
 Evan Kantor, Yanjun Bao, Shiraz R. Gupta, and Parvez M. Mulani. 2010.
@@ -375,7 +433,9 @@ with Adalimumab or Etanercept.” *PharmacoEconomics* 28 (10): 935–45.
 
 </div>
 
-<div id="ref-Sklar1959" class="csl-entry">
+<a id="ref-Sklar1959"></a>
+
+<div class="csl-entry">
 
 Sklar, Abe. 1959. “Fonctions de répartition
 <span class="nocase">à</span> n Dimensions Et Leurs Marges.”
@@ -384,7 +444,9 @@ Sklar, Abe. 1959. “Fonctions de répartition
 
 </div>
 
-<div id="ref-Sobol1967" class="csl-entry">
+<a id="ref-Sobol1967"></a>
+
+<div class="csl-entry">
 
 Sobol’, I. M. 1967. “On the Distribution of Points in a Cube and the
 Approximate Evaluation of Integrals.” *USSR Computational Mathematics
@@ -393,7 +455,9 @@ and Mathematical Physics* 7 (4): 86–112.
 
 </div>
 
-<div id="ref-Spiegelhalter2002" class="csl-entry">
+<a id="ref-Spiegelhalter2002"></a>
+
+<div class="csl-entry">
 
 Spiegelhalter, David J., Nicola G. Best, Bradley P. Carlin, and Angelika
 van der Linde. 2002. “Bayesian Measures of Model Complexity and Fit.”
@@ -403,7 +467,9 @@ Methodology)* 64 (4): 583–639.
 
 </div>
 
-<div id="ref-Vehtari2017" class="csl-entry">
+<a id="ref-Vehtari2017"></a>
+
+<div class="csl-entry">
 
 Vehtari, Aki, Andrew Gelman, and Jonah Gabry. 2017. “Practical Bayesian
 Model Evaluation Using Leave-One-Out Cross-Validation and WAIC.”
@@ -412,7 +478,9 @@ Model Evaluation Using Leave-One-Out Cross-Validation and WAIC.”
 
 </div>
 
-<div id="ref-Vehtari2021" class="csl-entry">
+<a id="ref-Vehtari2021"></a>
+
+<div class="csl-entry">
 
 Vehtari, Aki, Andrew Gelman, Daniel Simpson, Bob Carpenter, and
 Paul-Christian Bürkner. 2021. “Rank-Normalization, Folding, and

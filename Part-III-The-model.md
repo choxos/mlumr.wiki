@@ -885,7 +885,9 @@ patients we do not observe the exact event time, only a bound on it.
 contributes a different term to the likelihood (`surv_ll_status` in the
 Stan includes).
 
-<div id="tbl-censoring">
+<a id="tbl-censoring"></a>
+
+<div>
 
 Table 6: Likelihood contributions by censoring status.
 
@@ -1232,7 +1234,9 @@ translated to Stan data fields internally.
 
 ## 12.1 The four prior families
 
-<div id="tbl-priors">
+<a id="tbl-priors"></a>
+
+<div>
 
 Table 7: The prior families in mlumr.
 
@@ -1265,7 +1269,9 @@ prior-predictive checking and sensitivity analysis. Gelman et al.
 predictor scaling; that result does not by itself justify the package’s
 normal coefficient default across all families.
 
-<div id="tbl-prior-defaults">
+<a id="tbl-prior-defaults"></a>
+
+<div>
 
 Table 8: Default priors.
 

@@ -453,7 +453,9 @@ integration grid.
 [Table 1](#tbl-distributions) collects
 them; the subsections explain the ones that carry the most weight.
 
-<div id="tbl-distributions">
+<a id="tbl-distributions"></a>
+
+<div>
 
 Table 1: The distributions used by mlumr, with their first two moments.
 
@@ -618,7 +620,9 @@ The **inverse link** $`g^{-1}`$ folds the line back into the legal range.
 `mlumr` implements (in `R/link_functions.R` and the Stan helper
 `inv_link_binary_vec()`).
 
-<div id="tbl-links">
+<a id="tbl-links"></a>
+
+<div>
 
 Table 2: Link functions in mlumr. $`\Phi`$ is the standard normal CDF.
 

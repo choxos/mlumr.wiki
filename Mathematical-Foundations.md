@@ -131,15 +131,15 @@ topic.
 > ### Notation contract
 >
 > Throughout, notation follows the `mlumr` JSS manuscript. The
-> index-treatment intercept is $\mu_{\mathrm{idx}}$ and the comparator
-> intercept is $\mu_{\mathrm{cmp}}$. The prognostic coefficient vector
-> is $\beta$ (shared between treatments under the SPFA model) or the
-> pair $\beta_{\mathrm{idx}}$, $\beta_{\mathrm{cmp}}$ (relaxed model),
+> index-treatment intercept is $`\mu_{\mathrm{idx}}`$ and the comparator
+> intercept is $`\mu_{\mathrm{cmp}}`$. The prognostic coefficient vector
+> is $`\beta`$ (shared between treatments under the SPFA model) or the
+> pair $`\beta_{\mathrm{idx}}`$, $`\beta_{\mathrm{cmp}}`$ (relaxed model),
 > with effect modification parameterized as
-> $\Delta\beta = \beta_{\mathrm{idx}} - \beta_{\mathrm{cmp}}$. The link
-> function is $g$, the comparator covariate density is
-> $f_{\mathrm{cmp}}(x)$, and $\tilde{x}_1, \dots, \tilde{x}_M$ are the
-> $M$ integration points (the package argument `n_int`). Appendix B is a
+> $`\Delta\beta = \beta_{\mathrm{idx}} - \beta_{\mathrm{cmp}}`$. The link
+> function is $`g`$, the comparator covariate density is
+> $`f_{\mathrm{cmp}}(x)`$, and $`\tilde{x}_1, \dots, \tilde{x}_M`$ are the
+> $`M`$ integration points (the package argument `n_int`). Appendix B is a
 > complete glossary.
 
 <a id="sec-toolbox"></a>
@@ -157,13 +157,13 @@ arithmetic here, nothing later is out of reach.
 
 A **vector** is just an ordered list of numbers. A patient’s covariates
 form a vector: if we record age (centered, in decades) and biomarker
-level, then patient $i$ might have
+level, then patient $`i`$ might have
 
 $$x_i = \begin{pmatrix} 0.4 \\ 1.2 \end{pmatrix},$$
 
 meaning age 4 years above the reference and biomarker 1.2 units. A
-regression model attaches a **coefficient vector** $\beta$ of the same
-length, say $\beta = (0.5, -1)^\top$, where the superscript $\top$ means
+regression model attaches a **coefficient vector** $`\beta`$ of the same
+length, say $`\beta = (0.5, -1)^\top`$, where the superscript $`\top`$ means
 “transpose” (write the column as a row, or vice versa).
 
 The **inner product** (also called the dot product) multiplies matching
@@ -180,7 +180,7 @@ For our patient:
 $x_i^\top \beta = (0.4)(0.5) + (1.2)(-1) = 0.20 - 1.20 =
 -1.00$. Read it as a *weighted sum*: each covariate contributes its
 value times its weight. Every regression model in this document is built
-on this operation. The coefficient $\beta_j$ answers: “if covariate $j$
+on this operation. The coefficient $`\beta_j`$ answers: “if covariate $`j`$
 increases by one unit and nothing else changes, how much does the
 weighted sum change?”
 
@@ -188,8 +188,8 @@ weighted sum change?”
 
 ## 2.2 Matrices, and matrix multiplication row by row
 
-Stack the covariate vectors of $n$ patients as the rows of a table and
-you have the **design matrix** $X$, with $n$ rows and $p$ columns.
+Stack the covariate vectors of $`n`$ patients as the rows of a table and
+you have the **design matrix** $`X`$, with $`n`$ rows and $`p`$ columns.
 Multiplying the matrix by the coefficient vector,
 
 <a id="eq-matvec"></a>
@@ -204,9 +204,9 @@ performs the inner product of
 [Equation 1](#eq-innerproduct) once per
 row and returns one weighted sum per patient. That is all matrix-vector
 multiplication is: a batch of weighted sums. More generally, the product
-of an $n \times p$ matrix $A$ and a $p \times q$ matrix $B$ is the
-$n \times q$ matrix whose $(i, k)$ entry is the inner product of row $i$
-of $A$ with column $k$ of $B$:
+of an $`n \times p`$ matrix $`A`$ and a $`p \times q`$ matrix $`B`$ is the
+$`n \times q`$ matrix whose $`(i, k)`$ entry is the inner product of row $`i`$
+of $`A`$ with column $`k`$ of $`B`$:
 
 <a id="eq-matmat"></a>
 
@@ -215,10 +215,10 @@ $$
  \qquad(3)
 $$
 
-Two special matrices recur later. The **identity matrix** $I$ has ones
+Two special matrices recur later. The **identity matrix** $`I`$ has ones
 on the diagonal and zeros elsewhere; multiplying by it changes nothing
-($IB = B$). The **inverse** $A^{-1}$ of a square matrix $A$, when it
-exists, is the matrix that undoes $A$: $A^{-1} A = I$. We will meet a
+($`IB = B`$). The **inverse** $`A^{-1}`$ of a square matrix $`A`$, when it
+exists, is the matrix that undoes $`A`$: $`A^{-1} A = I`$. We will meet a
 third object, the QR factorization, in
 [Section 15](#sec-computation).
 
@@ -227,7 +227,7 @@ third object, the QR factorization, in
 > ### Check it by hand
 >
 > Take three patients with two covariates each, and
-> $\beta = (0.5, -1)^\top$:
+> $`\beta = (0.5, -1)^\top`$:
 >
 > $$X = \begin{pmatrix} 0.4 & 1.2 \\ -0.6 & 0.0 \\ 1.0 & 0.5 \end{pmatrix},
 > \qquad
@@ -274,8 +274,8 @@ stopifnot(all.equal(by_hand, builtin))
 
 ## 2.3 Exponentials and logarithms
 
-The exponential function $\exp(x) = e^x$ and its inverse, the natural
-logarithm $\log(x)$, convert between additive and multiplicative scales:
+The exponential function $`\exp(x) = e^x`$ and its inverse, the natural
+logarithm $`\log(x)`$, convert between additive and multiplicative scales:
 
 <a id="eq-explog"></a>
 
@@ -284,20 +284,20 @@ $$
  \qquad(4)
 $$
 
-Three consequences matter for us. First, $\exp(x) > 0$ always, which is
+Three consequences matter for us. First, $`\exp(x) > 0`$ always, which is
 why models for rates and hazards put the regression on the log scale:
 any weighted sum, positive or negative, maps to a valid positive rate.
 Second, probabilities of independent observations *multiply*, so
 log-probabilities *add*; every likelihood computation in `mlumr` happens
 on the log scale, where products become sums and tiny numbers like
-$10^{-300}$ stay representable. Third, $\log$ is concave and $\exp$ is
+$`10^{-300}`$ stay representable. Third, $`\log`$ is concave and $`\exp`$ is
 convex, which feeds directly into Jensen’s inequality below.
 
 <a id="sec-expectation"></a>
 
 ## 2.4 Random variables and expectation
 
-A **random variable** $X$ is a quantity whose value is uncertain,
+A **random variable** $`X`$ is a quantity whose value is uncertain,
 described by a probability distribution. For a discrete variable, the
 **expectation** (mean) is the probability-weighted average of its
 values,
@@ -309,7 +309,7 @@ $$
  \qquad(5)
 $$
 
-and more generally, for any function $f$,
+and more generally, for any function $`f`$,
 
 <a id="eq-expect-lotus"></a>
 
@@ -320,23 +320,23 @@ $$
  \qquad(6)
 $$
 
-in the continuous case, where $p(x)$ is the probability density. The
+in the continuous case, where $`p(x)`$ is the probability density. The
 integral is the limit of a weighted sum whose weights are the
-probabilities of ever-finer slices of the $x$ axis. Whenever you see an
+probabilities of ever-finer slices of the $`x`$ axis. Whenever you see an
 integral in this document, you may safely read it as “a weighted average
 over the population”. Indeed the entire integration machinery of
 [Section 9](#sec-integration) exists to
-*approximate one such average by an ordinary mean of* $M$ numbers.
+*approximate one such average by an ordinary mean of* $`M`$ numbers.
 
 The **variance** measures spread around the mean,
-$\operatorname{Var}(X) = \mathbb{E}\big[(X - \mathbb{E}[X])^2\big]$, and
+$`\operatorname{Var}(X) = \mathbb{E}\big[(X - \mathbb{E}[X])^2\big]`$, and
 its square root is the standard deviation (SD). The standard deviation
 of an *estimator* is called its standard error (SE); we will use the SE
 repeatedly in
 [Section 16](#sec-benchmarks).
 
 Expectation is **linear**: $\mathbb{E}[aX + bY] = a\,\mathbb{E}[X] +
-b\,\mathbb{E}[Y]$, with no assumptions about how $X$ and $Y$ relate.
+b\,\mathbb{E}[Y]$`, with no assumptions about how `$X$` and `$Y$ relate.
 This simple fact is why *collapsible* effect measures
 ([Section 7.3](#sec-collapsibility))
 behave so well: averaging commutes with linear operations.
@@ -345,8 +345,8 @@ behave so well: averaging commutes with linear operations.
 
 ## 2.5 Jensen’s inequality
 
-Linearity fails for curved functions. If $f$ is **convex** (curves
-upward, like $\exp$), then
+Linearity fails for curved functions. If $`f`$ is **convex** (curves
+upward, like $`\exp`$), then
 
 <a id="eq-jensen"></a>
 
@@ -355,8 +355,8 @@ f\big(\mathbb{E}[X]\big) \;\le\; \mathbb{E}\big[f(X)\big],
  \qquad(7)
 $$
 
-with the inequality reversed for concave $f$ (like $\log$), and equality
-only when $X$ is constant or $f$ is linear. In words: **plugging the
+with the inequality reversed for concave $`f`$ (like $`\log`$), and equality
+only when $`X`$ is constant or $`f`$ is linear. In words: **plugging the
 average into a curved function is not the same as averaging the
 function’s outputs.**
 
@@ -380,17 +380,17 @@ remove.
 >
 > ### Check it by hand
 >
-> Let the linear predictor $\eta$ take the values $0$ and $2$, each with
-> probability one half, and let $f$ be the inverse logit
-> $\operatorname{expit}(\eta) = 1/(1 + e^{-\eta})$ (defined properly in
+> Let the linear predictor $`\eta`$ take the values $`0`$ and $`2`$, each with
+> probability one half, and let $`f`$ be the inverse logit
+> $`\operatorname{expit}(\eta) = 1/(1 + e^{-\eta})`$ (defined properly in
 > [Section 4](#sec-glm)). Then
 >
 > $$\mathbb{E}[\operatorname{expit}(\eta)]
 > = \tfrac{1}{2}\operatorname{expit}(0) + \tfrac{1}{2}\operatorname{expit}(2)
 > = \tfrac{1}{2}(0.500) + \tfrac{1}{2}(0.881) = 0.690,$$
 >
-> but plugging in the mean $\bar\eta = 1$ gives
-> $\operatorname{expit}(1) = 0.731$. The two answers differ by $0.041$.
+> but plugging in the mean $`\bar\eta = 1`$ gives
+> $`\operatorname{expit}(1) = 0.731`$. The two answers differ by $`0.041`$.
 > The same gap reappears in
 > [Section 8](#sec-stc-to-mlumr) as the
 > reason the package integrates over the covariate distribution instead
@@ -460,12 +460,12 @@ Table 1: The distributions used by mlumr, with their first two moments.
 
 | Distribution | Type | Probability of a value | Mean | Variance | Role in mlumr |
 |:---|:---|:---|:---|:---|:---|
-| Bernoulli$(p)$ | discrete | $P(y) = p^y (1-p)^{1-y}$, $y \in \{0,1\}$ | $p$ | $p(1-p)$ | IPD binary outcome; binary covariates |
-| Binomial$(n, p)$ | discrete | $P(r) = \binom{n}{r} p^r (1-p)^{n-r}$ | $np$ | $np(1-p)$ | AgD event count |
-| Normal$(\mu, \sigma^2)$ | continuous | $p(y) = \frac{1}{\sigma\sqrt{2\pi}} e^{-(y-\mu)^2 / (2\sigma^2)}$ | $\mu$ | $\sigma^2$ | continuous outcomes; AgD means; covariates |
-| Poisson$(\lambda)$ | discrete | $P(y) = \frac{\lambda^y e^{-\lambda}}{y!}$ | $\lambda$ | $\lambda$ | count outcomes with exposure |
-| Lognormal$(\mu, \sigma^2)$ | continuous | $\log Y \sim \mathrm{N}(\mu, \sigma^2)$ | $e^{\mu + \sigma^2/2}$ | $(e^{\sigma^2} - 1)\, e^{2\mu + \sigma^2}$ | skewed positive covariates; AFT survival |
-| Gamma$(\alpha, \beta)$ | continuous | $p(y) \propto y^{\alpha-1} e^{-\beta y}$ | $\alpha/\beta$ | $\alpha/\beta^2$ | skewed positive covariates; AFT survival |
+| Bernoulli$`(p)`$ | discrete | $`P(y) = p^y (1-p)^{1-y}`$, $`y \in \{0,1\}`$ | $`p`$ | $`p(1-p)`$ | IPD binary outcome; binary covariates |
+| Binomial$`(n, p)`$ | discrete | $`P(r) = \binom{n}{r} p^r (1-p)^{n-r}`$ | $`np`$ | $`np(1-p)`$ | AgD event count |
+| Normal$`(\mu, \sigma^2)`$ | continuous | $`p(y) = \frac{1}{\sigma\sqrt{2\pi}} e^{-(y-\mu)^2 / (2\sigma^2)}`$ | $`\mu`$ | $`\sigma^2`$ | continuous outcomes; AgD means; covariates |
+| Poisson$`(\lambda)`$ | discrete | $`P(y) = \frac{\lambda^y e^{-\lambda}}{y!}`$ | $`\lambda`$ | $`\lambda`$ | count outcomes with exposure |
+| Lognormal$`(\mu, \sigma^2)`$ | continuous | $`\log Y \sim \mathrm{N}(\mu, \sigma^2)`$ | $`e^{\mu + \sigma^2/2}`$ | $`(e^{\sigma^2} - 1)\, e^{2\mu + \sigma^2}`$ | skewed positive covariates; AFT survival |
+| Gamma$`(\alpha, \beta)`$ | continuous | $`p(y) \propto y^{\alpha-1} e^{-\beta y}`$ | $`\alpha/\beta`$ | $`\alpha/\beta^2`$ | skewed positive covariates; AFT survival |
 
 </div>
 
@@ -474,21 +474,21 @@ Table 1: The distributions used by mlumr, with their first two moments.
 ## 3.1 Bernoulli and binomial
 
 A **Bernoulli** trial is a single yes/no outcome: response or no
-response, with success probability $p$. The IPD likelihood for a binary
+response, with success probability $`p`$. The IPD likelihood for a binary
 outcome is a product of Bernoulli terms, one per patient. A **binomial**
-count $r \sim \mathrm{Bin}(n, p)$ is the number of successes in $n$
-independent Bernoulli trials with a *common* $p$; this is exactly the
+count $`r \sim \mathrm{Bin}(n, p)`$ is the number of successes in $`n`$
+independent Bernoulli trials with a *common* $`p`$; this is exactly the
 form of a published summary “24 of 50 responded”, and it is the AgD
 likelihood for binary outcomes
 ([Section 10](#sec-agd-likelihoods)
-discusses what “common $p$” means when the population is actually
+discusses what “common $`p`$” means when the population is actually
 heterogeneous).
 
 > [!TIP]
 >
 > ### Check it by hand
 >
-> For $r \sim \mathrm{Bin}(10, 0.3)$, the probability of exactly 3
+> For $`r \sim \mathrm{Bin}(10, 0.3)`$, the probability of exactly 3
 > successes is
 >
 > $$P(r = 3) = \binom{10}{3}(0.3)^3 (0.7)^7
@@ -509,10 +509,10 @@ by the central limit theorem.
 
 The **Poisson** distribution describes event counts. Real trials follow
 patients for different lengths of time, so counts are modeled per unit
-of **exposure** $E$ (for example, patient-years): if events occur at
-rate $\lambda$ per unit time, the count over exposure $E$ is
-$y \sim \mathrm{Poisson}(E\lambda)$. On the log scale,
-$\log(E\lambda) = \log E + \log\lambda$, so the exposure enters the
+of **exposure** $`E`$ (for example, patient-years): if events occur at
+rate $`\lambda`$ per unit time, the count over exposure $`E`$ is
+$`y \sim \mathrm{Poisson}(E\lambda)`$. On the log scale,
+$`\log(E\lambda) = \log E + \log\lambda`$, so the exposure enters the
 linear predictor as a fixed additive term called an **offset**. This is
 exactly how `set_ipd(exposure = )` and `set_agd(outcome_E = )` feed
 exposures into the Poisson models.
@@ -522,7 +522,7 @@ exposures into the Poisson models.
 ## 3.3 The CDF and the quantile function
 
 Every distribution has a **cumulative distribution function** (CDF)
-$F(x) = P(X \le x)$, which climbs from 0 to 1, and a **quantile
+$`F(x) = P(X \le x)`$, which climbs from 0 to 1, and a **quantile
 function**
 
 <a id="eq-quantile"></a>
@@ -532,18 +532,18 @@ F^{-1}(u) = \inf\{x : F(x) \ge u\}, \qquad u \in (0, 1),
  \qquad(8)
 $$
 
-which inverts it: $F^{-1}(u)$ is the value below which a fraction $u$ of
-the distribution lies. The familiar “$\pm 1.96$ SE” interval comes from
-$F^{-1}(0.975) = 1.96$ for the standard normal.
+which inverts it: $`F^{-1}(u)`$ is the value below which a fraction $`u`$ of
+the distribution lies. The familiar “$`\pm 1.96`$ SE” interval comes from
+$`F^{-1}(0.975) = 1.96`$ for the standard normal.
 
 The quantile function has a property that the entire integration
 pipeline of [Section 9](#sec-integration)
 rests on, the **inverse-CDF transform**: if
-$U \sim \mathrm{Uniform}(0, 1)$, then $F^{-1}(U)$ has exactly the
-distribution with CDF $F$. To simulate any covariate, it suffices to
+$`U \sim \mathrm{Uniform}(0, 1)`$, then $`F^{-1}(U)`$ has exactly the
+distribution with CDF $`F`$. To simulate any covariate, it suffices to
 produce uniform numbers and push them through the right quantile
 function: `qnorm` for a normal covariate, `qlnorm` for lognormal,
-`qgamma` for gamma, and for a binary covariate with prevalence $p$ the
+`qgamma` for gamma, and for a binary covariate with prevalence $`p`$ the
 step function
 
 <a id="eq-qbern"></a>
@@ -560,11 +560,11 @@ which is what the package’s `qbern()` does.
 > ### Check it by hand
 >
 > Suppose a comparator publication reports Age with mean 160 and SD 7
-> (in months). A uniform value $u = 0.975$ maps to
-> $F^{-1}(0.975) = 160 + 1.96 \times 7 = 173.7$. One uniform number in,
+> (in months). A uniform value $`u = 0.975`$ maps to
+> $`F^{-1}(0.975) = 160 + 1.96 \times 7 = 173.7`$. One uniform number in,
 > one plausible patient age out.
 > [Section 9](#sec-integration) does this
-> with $M = 64$ carefully chosen uniforms per covariate.
+> with $`M = 64`$ carefully chosen uniforms per covariate.
 
 <a id="sec-glm"></a>
 
@@ -586,21 +586,21 @@ $$
 
 an intercept plus the weighted sum of
 [Equation 1](#eq-innerproduct). The
-intercept $\mu$ is the linear predictor of a patient whose covariates
+intercept $`\mu`$ is the linear predictor of a patient whose covariates
 are all zero (after the centering of
 [Section 15](#sec-computation): a patient
-at the average covariate values), and $\beta_j$ is the change in $\eta$
-per unit of covariate $j$.
+at the average covariate values), and $`\beta_j`$ is the change in $`\eta`$
+per unit of covariate $`j`$.
 
 <a id="sec-links"></a>
 
 ## 4.2 Why links: keeping predictions legal
 
 For a continuous outcome we can model the mean directly,
-$\mathbb{E}[y_i \mid x_i] = \eta_i$. For a probability we cannot:
-$\eta_i$ ranges over the whole real line, while a probability must stay
-in $(0, 1)$ and a rate must stay positive. The fix is a **link
-function** $g$ that maps the mean’s legal range onto the real line, so
+$`\mathbb{E}[y_i \mid x_i] = \eta_i`$. For a probability we cannot:
+$`\eta_i`$ ranges over the whole real line, while a probability must stay
+in $`(0, 1)`$ and a rate must stay positive. The fix is a **link
+function** $`g`$ that maps the mean’s legal range onto the real line, so
 the model becomes
 
 <a id="eq-link"></a>
@@ -612,32 +612,32 @@ g\big(\mathbb{E}[y_i \mid x_i]\big) = \eta_i
  \qquad(11)
 $$
 
-The **inverse link** $g^{-1}$ folds the line back into the legal range.
+The **inverse link** $`g^{-1}`$ folds the line back into the legal range.
 [Table 2](#tbl-links) lists the links
 `mlumr` implements (in `R/link_functions.R` and the Stan helper
 `inv_link_binary_vec()`).
 
 <div id="tbl-links">
 
-Table 2: Link functions in mlumr. $\Phi$ is the standard normal CDF.
+Table 2: Link functions in mlumr. $`\Phi`$ is the standard normal CDF.
 
-| Link | $g(\theta)$ | $g^{-1}(\eta)$ | Legal range | Families |
+| Link | $`g(\theta)`$ | $`g^{-1}(\eta)`$ | Legal range | Families |
 |:---|:---|:---|:---|:---|
-| identity | $\theta$ | $\eta$ | $(-\infty, \infty)$ | normal (default) |
-| log | $\log\theta$ | $e^{\eta}$ | $(0, \infty)$ | normal, poisson (default), survival |
-| logit | $\log\frac{\theta}{1-\theta}$ | $\frac{1}{1 + e^{-\eta}}$ | $(0, 1)$ | binomial (default) |
-| probit | $\Phi^{-1}(\theta)$ | $\Phi(\eta)$ | $(0, 1)$ | binomial |
-| cloglog | $\log(-\log(1-\theta))$ | $1 - e^{-e^{\eta}}$ | $(0, 1)$ | binomial |
+| identity | $`\theta`$ | $`\eta`$ | $`(-\infty, \infty)`$ | normal (default) |
+| log | $`\log\theta`$ | $`e^{\eta}`$ | $`(0, \infty)`$ | normal, poisson (default), survival |
+| logit | $`\log\frac{\theta}{1-\theta}`$ | $`\frac{1}{1 + e^{-\eta}}`$ | $`(0, 1)`$ | binomial (default) |
+| probit | $`\Phi^{-1}(\theta)`$ | $`\Phi(\eta)`$ | $`(0, 1)`$ | binomial |
+| cloglog | $`\log(-\log(1-\theta))`$ | $`1 - e^{-e^{\eta}}`$ | $`(0, 1)`$ | binomial |
 
 </div>
 
-The logit link is the default because its $\eta$ is a **log odds**:
-$\eta = \log\frac{p}{1-p}$, so a one-unit change in any covariate
-multiplies the odds by $e^{\beta_j}$, and treatment contrasts on the
+The logit link is the default because its $`\eta`$ is a **log odds**:
+$`\eta = \log\frac{p}{1-p}`$, so a one-unit change in any covariate
+multiplies the odds by $`e^{\beta_j}`$, and treatment contrasts on the
 logit scale are log odds ratios. The probit and cloglog inverse links
 look similar near the middle but treat the tails differently; cloglog is
 asymmetric and connects to survival analysis (it is the link under which
-a binary “event by time $t$” outcome is consistent with proportional
+a binary “event by time $`t`$” outcome is consistent with proportional
 hazards).
 
 ``` r
@@ -666,8 +666,8 @@ not.](images/mathematical-foundations/link-curves-1.png)
 The **likelihood** is the probability of the observed data, viewed as a
 function of the parameters. For independent observations it is a product
 of per-observation terms; on the log scale, a sum. For three patients
-with binary outcomes $y = (0, 1, 1)$ and modeled response probabilities
-$p_i = \operatorname{expit}(\eta_i)$,
+with binary outcomes $`y = (0, 1, 1)`$ and modeled response probabilities
+$`p_i = \operatorname{expit}(\eta_i)`$,
 
 <a id="eq-bernoulli-lik"></a>
 
@@ -690,8 +690,8 @@ likelihood and adds a prior.
 >
 > ### Check it by hand
 >
-> Take $\eta = (-0.5,\; 0.3,\; 1.1)$ and outcomes $y = (0, 1, 1)$. The
-> inverse logit gives $p = (0.378,\; 0.574,\; 0.750)$, so
+> Take $`\eta = (-0.5,\; 0.3,\; 1.1)`$ and outcomes $`y = (0, 1, 1)`$. The
+> inverse logit gives $`p = (0.378,\; 0.574,\; 0.750)`$, so
 >
 > $$\log L = \log(0.622) + \log(0.574) + \log(0.750)
 >        = -0.474 - 0.554 - 0.288 = -1.316.$$
@@ -737,11 +737,11 @@ quantify their uncertainty, which is where Bayes comes in.
 
 ## 5.1 Bayes’ theorem
 
-Bayesian inference treats the parameters $\theta$ (here:
-$\mu_{\mathrm{idx}}$, $\mu_{\mathrm{cmp}}$, $\beta$, and any auxiliary
+Bayesian inference treats the parameters $`\theta`$ (here:
+$`\mu_{\mathrm{idx}}`$, $`\mu_{\mathrm{cmp}}`$, $`\beta`$, and any auxiliary
 parameters) as uncertain quantities with distributions. You start with a
-**prior** $p(\theta)$ expressing what is plausible before seeing the
-data, multiply by the **likelihood** $p(y \mid \theta)$ from
+**prior** $`p(\theta)`$ expressing what is plausible before seeing the
+data, multiply by the **likelihood** $`p(y \mid \theta)`$ from
 [Section 4.3](#sec-likelihood), and
 normalize:
 
@@ -764,16 +764,16 @@ posterior probability) are read off it directly.
 > ### Check it by hand
 >
 > Some prior-likelihood pairs have closed-form posteriors. For a
-> response probability $p$ with a $\mathrm{Beta}(a, b)$ prior and $r$
-> events in $n$ Bernoulli trials, the posterior is
-> $\mathrm{Beta}(a + r,\; b + n - r)$. With the flat prior
-> $\mathrm{Beta}(1, 1)$ and data $r = 3$, $n = 10$:
+> response probability $`p`$ with a $`\mathrm{Beta}(a, b)`$ prior and $`r`$
+> events in $`n`$ Bernoulli trials, the posterior is
+> $`\mathrm{Beta}(a + r,\; b + n - r)`$. With the flat prior
+> $`\mathrm{Beta}(1, 1)`$ and data $`r = 3`$, $`n = 10`$:
 >
 > $$p \mid y \sim \mathrm{Beta}(4, 8), \qquad
 > \mathbb{E}[p \mid y] = \frac{4}{4 + 8} = 0.333.$$
 >
-> The posterior mean $0.333$ sits between the MLE $r/n = 0.3$ and the
-> prior mean $0.5$: the data pull the answer toward $0.3$, and the prior
+> The posterior mean $`0.333`$ sits between the MLE $`r/n = 0.3`$ and the
+> prior mean $`0.5`$: the data pull the answer toward $`0.3`$, and the prior
 > retains a small influence. With more data the likelihood dominates and
 > the two estimates converge.
 
@@ -787,7 +787,7 @@ exception. For the joint model of
 its integration grid and spline coefficients, the posterior has no
 closed form, so we *sample* from it instead. **Markov chain Monte
 Carlo** (MCMC) produces a long sequence of parameter vectors
-$\theta^{(1)}, \theta^{(2)}, \dots, \theta^{(S)}$, called **draws**,
+$`\theta^{(1)}, \theta^{(2)}, \dots, \theta^{(S)}`$, called **draws**,
 whose distribution converges to the posterior. Any posterior summary
 then becomes ordinary arithmetic on the draws: the posterior mean of any
 quantity is the average of that quantity across draws, and a 95%
@@ -822,9 +822,9 @@ the basis of the convergence diagnostics in 1.
 
 A fitted `mlumr` model is, at bottom, a big matrix of posterior draws:
 one row per draw, one column per quantity. The columns include the model
-parameters ($\mu_{\mathrm{idx}}$ as `mu_index`, $\mu_{\mathrm{cmp}}$ as
-`mu_comparator`, the $\beta$ vector, plus family-specific parameters
-like the residual SD $\sigma$ or the spline coefficients) and, computed
+parameters ($`\mu_{\mathrm{idx}}`$ as `mu_index`, $`\mu_{\mathrm{cmp}}`$ as
+`mu_comparator`, the $`\beta`$ vector, plus family-specific parameters
+like the residual SD $`\sigma`$ or the spline coefficients) and, computed
 inside Stan’s `generated quantities` block once per draw, every estimand
 of [Section 14](#sec-estimands) and the
 pointwise log-likelihood columns that power the model comparison tools
@@ -846,8 +846,8 @@ Suppose treatment A was compared with C in one randomized trial, and B
 with C in another (the left panel of the schematic in
 [Section 1](#sec-problem)). Each trial
 yields a *within-trial relative effect* on some scale: an estimate
-$\hat d_{AC}$ with standard error $s_{AC}$ and an estimate $\hat d_{BC}$
-with standard error $s_{BC}$. The **Bucher** indirect comparison
+$`\hat d_{AC}`$ with standard error $`s_{AC}`$ and an estimate $`\hat d_{BC}`$
+with standard error $`s_{BC}`$. The **Bucher** indirect comparison
 ([Bucher et al. 1997](#ref-Bucher1997)) combines them by simple
 subtraction:
 
@@ -864,8 +864,8 @@ $$
 >
 > ### Check it by hand
 >
-> With $\hat d_{AC} = 0.6$ ($s_{AC} = 0.20$) and $\hat d_{BC} = 0.3$
-> ($s_{BC} = 0.15$), both log odds ratios:
+> With $`\hat d_{AC} = 0.6`$ ($`s_{AC} = 0.20`$) and $`\hat d_{BC} = 0.3`$
+> ($`s_{BC} = 0.15`$), both log odds ratios:
 >
 > $$
 > \hat d_{AB} = 0.6 - 0.3 = 0.3,
@@ -898,10 +898,10 @@ downstream.
   prognostic.
 - An **effect modifier** changes the *treatment contrast itself*: the
   benefit of treatment differs by the covariate’s value. Formally,
-  covariate $x$ modifies the effect of one treatment versus another on
-  the scale of $g$ if the conditional contrast
-  $g(\mathbb{E}[y \mid x, \text{trt 1}]) - g(\mathbb{E}[y \mid x, \text{trt 2}])$
-  is not constant in $x$.
+  covariate $`x`$ modifies the effect of one treatment versus another on
+  the scale of $`g`$ if the conditional contrast
+  $`g(\mathbb{E}[y \mid x, \text{trt 1}]) - g(\mathbb{E}[y \mid x, \text{trt 2}])`$
+  is not constant in $`x`$.
 
 Both definitions are **scale-conditional**: a covariate can modify the
 effect on one scale (say, risk difference) and not another (say, log
@@ -952,16 +952,16 @@ differ between populations.
 
 The following example shows the failure of the crude comparison with
 numbers small enough to check by hand. Suppose one continuous prognostic
-covariate $x$, and suppose the *true* model is the same in both trials:
+covariate $`x`$, and suppose the *true* model is the same in both trials:
 
 $$
 \operatorname{logit}\, P(y = 1) = -1 + 0.5\,T + 1.2\,x,
 $$
 
-where $T = 1$ for the index treatment and $0$ for the comparator. The
-true conditional treatment effect is $0.5$ on the log-odds scale,
+where $`T = 1`$ for the index treatment and $`0`$ for the comparator. The
+true conditional treatment effect is $`0.5`$ on the log-odds scale,
 everywhere. But the index trial population has $x \sim \mathrm{N}(0.3,
-0.5^2)$ while the comparator population has $x \sim \mathrm{N}(0.7,
+0.5^2)$` while the comparator population has `$x \sim \mathrm{N}(0.7,
 0.5^2)$: comparator patients carry more of the risk factor. The crude
 comparison contrasts the index arm *in the index population* against the
 comparator arm *in the comparator population*, the two diagonal cells of
@@ -1004,7 +1004,7 @@ stopifnot(abs(crude - fair) > 0.3)   # the bias is material, not rounding
 The crude estimate is badly wrong even though *the same model generates
 both trials* and the treatment effect is constant on the logit scale.
 Nothing about the treatments differs between the estimates; only the
-populations do. (The fair contrast is itself slightly below $0.5$; that
+populations do. (The fair contrast is itself slightly below $`0.5`$; that
 smaller, benign gap is the marginal-versus-conditional distinction of
 [Section 7](#sec-marginal-conditional),
 not bias.) The crude comparison is implemented in the package as
@@ -1022,11 +1022,11 @@ contrast under four assumptions ([C. Chandler and Ishak
 2025](#ref-ChandlerIshak2025); [David M. Phillippo et al.
 2018](#ref-Phillippo2018); [Dias et al. 2011](#ref-TSD2)):
 
-1.  **Conditional exchangeability.** Given the covariates $x$, which
+1.  **Conditional exchangeability.** Given the covariates $`x`$, which
     trial a patient was enrolled in carries no further information about
-    their potential outcomes; $x$ captures every factor that jointly
+    their potential outcomes; $`x`$ captures every factor that jointly
     affects trial membership and outcome. In the unanchored setting this
-    must hold for *absolute* outcomes, so $x$ must include all
+    must hold for *absolute* outcomes, so $`x`$ must include all
     imbalanced prognostic factors **and** effect modifiers.
 2.  **Positivity.** The covariate distributions of the two trials
     overlap: the model is not asked to predict at covariate values one
@@ -1053,10 +1053,10 @@ resort when no connected evidence exists, and why sensitivity analysis
 
 ## 7.1 Two different questions
 
-A **conditional** effect answers: “for a patient with covariates $x$,
+A **conditional** effect answers: “for a patient with covariates $`x`$,
 how does treatment change the outcome?” In the models of this document
-it lives on the linear-predictor scale, where under the shared-$\beta$
-model it is the same for every $x$ (the covariate terms cancel in the
+it lives on the linear-predictor scale, where under the shared-$`\beta`$
+model it is the same for every $`x`$ (the covariate terms cancel in the
 contrast).
 
 A **marginal** effect answers: “across the whole population, how does
@@ -1086,17 +1086,17 @@ example; Sofi-Mahmudi ([2026](#ref-SofiMahmudi2026ITCCoq))):
 Table 4: A population in which the conditional odds ratio is exactly 3.5
 in both strata.
 
-| Stratum | $P(y=1)$, control | $P(y=1)$, treated | Stratum odds ratio |
+| Stratum | $`P(y=1)`$, control | $`P(y=1)`$, treated | Stratum odds ratio |
 |:---|:---|:---|:---|
-| $x = 0$ | 0.30 | 0.60 | $\frac{0.60/0.40}{0.30/0.70} = 3.5$ |
-| $x = 1$ | 0.60 | 0.84 | $\frac{0.84/0.16}{0.60/0.40} = 3.5$ |
+| $`x = 0`$ | 0.30 | 0.60 | $`\frac{0.60/0.40}{0.30/0.70} = 3.5`$ |
+| $`x = 1`$ | 0.60 | 0.84 | $`\frac{0.84/0.16}{0.60/0.40} = 3.5`$ |
 
 </div>
 
 The conditional odds ratio is 3.5 for everyone. Now compute the marginal
 probabilities by averaging over the 50/50 covariate distribution:
-$\bar p_{\mathrm{ctl}} = (0.30 + 0.60)/2 = 0.45$ and
-$\bar p_{\mathrm{trt}} = (0.60 + 0.84)/2 = 0.72$. The marginal odds
+$`\bar p_{\mathrm{ctl}} = (0.30 + 0.60)/2 = 0.45`$ and
+$`\bar p_{\mathrm{trt}} = (0.60 + 0.84)/2 = 0.72`$. The marginal odds
 ratio is
 
 $$
@@ -1104,8 +1104,8 @@ $$
 \;\ne\; 3.5 .
 $$
 
-On the log scale: conditional $\log 3.5 = 1.253$, marginal
-$\log 3.143 = 1.145$. No bias, no confounding, no estimation error; just
+On the log scale: conditional $`\log 3.5 = 1.253`$, marginal
+$`\log 3.143 = 1.145`$. No bias, no confounding, no estimation error; just
 two different functions of the same true probabilities. And the marginal
 value depends on the covariate mix, so *the same drug has a different
 marginal odds ratio in a different population*.
@@ -1186,8 +1186,8 @@ averaging step). But it has two practical consequences that shape
 > *is* an effect modifier depends on the scale. In
 > [Table 4](#tbl-noncollapse) the
 > covariate does not modify the odds ratio (3.5 in both strata) but does
-> modify the risk difference ($0.30$ versus $0.24$) and the risk ratio
-> ($2.0$ versus $1.4$). A covariate balanced for one scale’s analysis
+> modify the risk difference ($`0.30`$ versus $`0.24`$) and the risk ratio
+> ($`2.0`$ versus $`1.4`$). A covariate balanced for one scale’s analysis
 > can be a modifier on another scale. Choose the scale first; the
 > covariate roles follow.
 
@@ -1239,7 +1239,7 @@ the two-arm G-computation of Remiro-Azocar, Heath, and Baio
 
 The difficulty is in *how* the prediction is made. The published
 baseline table gives covariate *means*, so the tempting shortcut is to
-plug the mean covariate vector $\bar x_{\mathrm{cmp}}$ into the model:
+plug the mean covariate vector $`\bar x_{\mathrm{cmp}}`$ into the model:
 
 $$
 \text{plug-in prediction} \;=\;
@@ -1257,10 +1257,10 @@ $$
 
 and by Jensen’s inequality
 ([Section 2.5](#sec-jensen)) these differ
-whenever $g^{-1}$ is curved and the population is heterogeneous. In the
+whenever $`g^{-1}`$ is curved and the population is heterogeneous. In the
 worked numbers of
 [Section 2.5](#sec-jensen) the two
-answers were $0.731$ and $0.690$: a gap of $0.041$ in absolute response
+answers were $`0.731`$ and $`0.690`$: a gap of $`0.041`$ in absolute response
 probability, caused by the plug-in shortcut alone. That gap is the
 reason the integration machinery of
 [Section 9](#sec-integration) is
@@ -1291,25 +1291,25 @@ $$
  \qquad(16)
 $$
 
-where $f_{\mathrm{cmp}}$ is the comparator population’s covariate
+where $`f_{\mathrm{cmp}}`$ is the comparator population’s covariate
 density (reconstructed from its published baseline table) and
-$\tilde{x}_1, \dots, \tilde{x}_M$ are integration points representing
+$`\tilde{x}_1, \dots, \tilde{x}_M`$ are integration points representing
 it. This is Equation 2 of the JSS manuscript, and the right-hand
-approximation is exactly the “weighted average as a plain mean of $M$
+approximation is exactly the “weighted average as a plain mean of $`M`$
 numbers” promised in
 [Section 2.4](#sec-expectation).
 
 Read [Equation 16](#eq-agd) term by term:
 
-- $g^{-1}(\mu_{\mathrm{cmp}} + x^\top \beta)$ is the model’s expected
-  outcome for one comparator patient with covariates $x$: the same GLM
+- $`g^{-1}(\mu_{\mathrm{cmp}} + x^\top \beta)`$ is the model’s expected
+  outcome for one comparator patient with covariates $`x`$: the same GLM
   as [Equation 13](#eq-ipd), with the
   comparator’s intercept.
 - The integral averages that expectation over every covariate profile
   the comparator population contains, weighted by how common it is. This
   is the correct side of Jensen’s inequality.
-- The sum replaces the integral by an average over $M$ representative
-  pseudo-patients $\tilde{x}_m$. How to choose them well is the subject
+- The sum replaces the integral by an average over $`M`$ representative
+  pseudo-patients $`\tilde{x}_m`$. How to choose them well is the subject
   of [Section 9](#sec-integration).
 
 **ML-UMR** ([C. Chandler and Ishak 2025](#ref-ChandlerIshak2025),
@@ -1319,21 +1319,21 @@ with [Equation 13](#eq-ipd) as the
 individual model and
 [Equation 16](#eq-agd) defining the
 aggregate likelihood. The two treatment-specific intercepts
-$\mu_{\mathrm{idx}}$ and $\mu_{\mathrm{cmp}}$ are estimated jointly, the
-shared $\beta$ is informed by the IPD and constrained by the AgD, and
+$`\mu_{\mathrm{idx}}`$ and $`\mu_{\mathrm{cmp}}`$ are estimated jointly, the
+shared $`\beta`$ is informed by the IPD and constrained by the AgD, and
 the treatment comparison is built from the four cells of
 [Table 3](#tbl-fourcells). The next two
-sections supply the two missing ingredients: where $\tilde{x}_m$ comes
+sections supply the two missing ingredients: where $`\tilde{x}_m`$ comes
 from, and which probability distribution links
-$\bar\theta_{\mathrm{cmp}}$ to each kind of published summary.
+$`\bar\theta_{\mathrm{cmp}}`$ to each kind of published summary.
 
 <a id="sec-integration"></a>
 
 # 9 The integration pipeline: building the points
 
 `add_integration()` turns a published baseline table (means, SDs,
-proportions, plus correlations estimated from the IPD) into the $M$
-pseudo-patients $\tilde{x}_1, \dots, \tilde{x}_M$ of
+proportions, plus correlations estimated from the IPD) into the $`M`$
+pseudo-patients $`\tilde{x}_1, \dots, \tilde{x}_M`$ of
 [Equation 16](#eq-agd). The pipeline has
 three stages: well-spread uniform points, a copula to give them the
 right correlation, and quantile functions to give each column the right
@@ -1344,13 +1344,13 @@ marginal distribution.
 ## 9.1 Why not a grid, and why not plain Monte Carlo
 
 With one covariate you could lay a fine grid over its range and be done.
-With $p$ covariates a grid of $k$ points per axis needs $k^p$ points;
-ten covariates at a modest 10 points each is $10^{10}$ evaluations *per
+With $`p`$ covariates a grid of $`k`$ points per axis needs $`k^p`$ points;
+ten covariates at a modest 10 points each is $`10^{10}`$ evaluations *per
 likelihood evaluation inside the sampler*. Grids are impractical beyond
 a few covariates.
 
-Plain Monte Carlo (sample $M$ random patients) survives dimension but
-converges slowly: its root-mean-square error shrinks as $O(M^{-1/2})$,
+Plain Monte Carlo (sample $`M`$ random patients) survives dimension but
+converges slowly: its root-mean-square error shrinks as $`O(M^{-1/2})`$,
 so each extra digit of accuracy costs a hundredfold more points. Random
 points also arrive in clumps and leave gaps, which is wasteful: two
 near-identical pseudo-patients teach the model nothing new.
@@ -1360,8 +1360,8 @@ near-identical pseudo-patients teach the model nothing new.
 space as evenly as possible. The Koksma-Hlawka inequality bounds the
 integration error by (roughness of the integrand) times (discrepancy of
 the point set), and low-discrepancy constructions achieve discrepancy of
-order $(\log M)^p / M$, which for integrands of bounded variation
-improves on $O(M^{-1/2})$ once $M$ is large relative to $p$ ([Caflisch
+order $`(\log M)^p / M`$, which for integrands of bounded variation
+improves on $`O(M^{-1/2})`$ once $`M`$ is large relative to $`p`$ ([Caflisch
 1998](#ref-Caflisch1998)). `mlumr` uses the **Sobol sequence** ([Sobol’
 1967](#ref-Sobol1967); [Joe and Kuo 2008](#ref-JoeKuo2008)) via
 `randtoolbox::sobol()`. (The construction itself, from binary direction
@@ -1438,7 +1438,7 @@ stopifnot(sobol_err[Ms == 64] < mc_err[Ms == 64])
 
 ## 9.2 Marginals by the inverse-CDF transform
 
-A Sobol point is a vector of uniforms in $(0, 1)$, one coordinate per
+A Sobol point is a vector of uniforms in $`(0, 1)`$, one coordinate per
 covariate. The inverse-CDF transform of
 [Section 3.3](#sec-quantile) turns each
 coordinate into the covariate’s actual distribution:
@@ -1450,8 +1450,8 @@ $$
  \qquad(17)
 $$
 
-where $F_j$ is the CDF implied by the published summary of covariate
-$j$. You declare the marginals in `add_integration()` with `distr()`:
+where $`F_j`$ is the CDF implied by the published summary of covariate
+$`j`$. You declare the marginals in `add_integration()` with `distr()`:
 `qnorm` for a covariate reported as mean and SD, `qlnorm` for a
 lognormal one, `qgamma` for a gamma one, `qbern`
 ([Equation 9](#eq-qbern)) for a binary
@@ -1463,9 +1463,9 @@ summary statistics.
 >
 > ### Check it by hand
 >
-> If Age is reported as mean 50, SD 8, the uniform value $u = 0.9375$
+> If Age is reported as mean 50, SD 8, the uniform value $`u = 0.9375`$
 > maps to
-> $50 + 8 \times \Phi^{-1}(0.9375) = 50 + 8 \times 1.534 = 62.3$. One
+> $`50 + 8 \times \Phi^{-1}(0.9375) = 50 + 8 \times 1.534 = 62.3`$. One
 > coordinate of one Sobol point has become one pseudo-patient’s age.
 
 <a id="sec-copula"></a>
@@ -1494,19 +1494,19 @@ C_{\Omega}(u_1, \dots, u_p)
 $$
 
 the dependence pattern of a multivariate normal with correlation matrix
-$\Omega$, applied to uniforms. Operationally
+$`\Omega`$, applied to uniforms. Operationally
 (`.generate_copula_uniforms()`): convert the independent Sobol uniforms
-to normal scores $z_m = \Phi^{-1}(u_m)$, multiply by the Cholesky factor
-$L$ of $\Omega = LL^\top$ so the scores acquire correlation $\Omega$,
-and map back to uniforms with $\Phi$. This product with the Cholesky
+to normal scores $`z_m = \Phi^{-1}(u_m)`$, multiply by the Cholesky factor
+$`L`$ of $`\Omega = LL^\top`$ so the scores acquire correlation $`\Omega`$,
+and map back to uniforms with $`\Phi`$. This product with the Cholesky
 factor is the inverse Rosenblatt transform of the Gaussian copula: the
-point cloud is bent so its dependence matches $\Omega$ while each
+point cloud is bent so its dependence matches $`\Omega`$ while each
 coordinate stays uniform. Then apply
 [Equation 17](#eq-invcdf) as before. The
 result: marginals exactly as published, correlations as in the IPD.
 
 One subtlety remains. The correlation estimated from the IPD is (by
-default) **Spearman’s rank correlation** $\rho_S$, and the copula wants
+default) **Spearman’s rank correlation** $`\rho_S`$, and the copula wants
 its own Gaussian-scale parameter. `mlumr` converts with the standard
 relationships ([Kurowicka and Cooke 2006](#ref-KurowickaCooke2006);
 [Lebrun and Dutfoy 2009](#ref-LebrunDutfoy2009)), applied entrywise in
@@ -1524,7 +1524,7 @@ $$
  \qquad(19)
 $$
 
-The mixed entries are clamped to $(-0.999, 0.999)$, because that
+The mixed entries are clamped to $`(-0.999, 0.999)`$, because that
 heuristic can exceed 1 in magnitude for strong correlations. If the
 adjusted matrix is no longer positive definite (a valid correlation
 matrix must be), it is projected to the nearest one with
@@ -1538,9 +1538,9 @@ unchanged as the copula correlation.
 >
 > ### Check it by hand
 >
-> A Spearman correlation of $0.5$ between two continuous covariates
-> becomes $2\sin(\pi \times 0.5 / 6) = 2 \sin(0.2618) = 0.518$ on the
-> copula scale: a small but real correction. At $\rho_S = 0$ all three
+> A Spearman correlation of $`0.5`$ between two continuous covariates
+> becomes $`2\sin(\pi \times 0.5 / 6) = 2 \sin(0.2618) = 0.518`$ on the
+> copula scale: a small but real correction. At $`\rho_S = 0`$ all three
 > formulas return 0, and they are increasing, so the sign and ordering
 > of correlations always survive the adjustment.
 
@@ -1604,17 +1604,17 @@ stopifnot(abs(achieved["age_mean"] - 60) < 0.5,
 
 ## 9.4 How many points, and how to check
 
-The default is $M = 64$, and `add_integration()` warns when $M$ falls
-below the heuristic $2^{p + 4}$ for $p$ covariates. The practical check
+The default is $`M = 64`$, and `add_integration()` warns when $`M`$ falls
+below the heuristic $`2^{p + 4}`$ for $`p`$ covariates. The practical check
 is empirical, and `check_integration()` automates it: rebuild the grid
-with $2M$ points, recompute every marginal mean and SD and every
+with $`2M`$ points, recompute every marginal mean and SD and every
 pairwise correlation, and look at how much they move. If doubling the
 points barely changes the recovered moments, the grid was already
 adequate; the function flags relative differences above 1% (caution) and
 5% (warning), compares the grid moments with the declared AgD means and
 SDs on the same scale, and flags pairwise correlations that differ by
 more than 0.05 between the two resolutions. The same doubling idea
-closes the loop as a *model* diagnostic in 1: refit with larger $M$ and
+closes the loop as a *model* diagnostic in 1: refit with larger $`M`$ and
 confirm the estimands hold still.
 
 ``` r
@@ -1654,13 +1654,13 @@ stopifnot(all(abs(moments(g64) - moments(g128)) < 0.4))
 # 10 The aggregate likelihoods, family by family
 
 The integration grid delivers one model-implied comparator outcome,
-$\bar\theta_{\mathrm{cmp}}$ from
+$`\bar\theta_{\mathrm{cmp}}`$ from
 [Equation 16](#eq-agd). This section
 attaches each family’s aggregate likelihood to it, then explains the
-choice between shared and relaxed coefficients that governs $\beta$.
+choice between shared and relaxed coefficients that governs $`\beta`$.
 
 The recipe is uniform across families: evaluate the linear predictor at
-every integration point, push each through $g^{-1}$, average on the
+every integration point, push each through $`g^{-1}`$, average on the
 **response** scale, and hand the published comparator summary the
 matching likelihood. Only that last step differs by family, and in every
 case the IPD contributes the ordinary individual-level likelihood of
@@ -1683,11 +1683,11 @@ $$
  \qquad(20)
 $$
 
-and the published count of $r$ events out of $n$ patients gets a
-binomial likelihood, $r \sim \mathrm{Bin}(n, \bar p_{\mathrm{cmp}})$. In
+and the published count of $`r`$ events out of $`n`$ patients gets a
+binomial likelihood, $`r \sim \mathrm{Bin}(n, \bar p_{\mathrm{cmp}})`$. In
 the Stan model (`mlumr_binary_spfa.stan`) this is
 `integrated_binomial_lpmf(r_agd[k] | n_agd[k], eta_int, link)`, which
-forms $\log \bar p_{\mathrm{cmp}}$ and $\log(1 - \bar p_{\mathrm{cmp}})$
+forms $`\log \bar p_{\mathrm{cmp}}`$ and $`\log(1 - \bar p_{\mathrm{cmp}})`$
 as log-sum-exp averages of the per-point log probabilities, so that
 extreme linear predictors do not round the average to 0 or 1. The
 essential point is that the average is taken on the probability scale
@@ -1699,12 +1699,12 @@ linear-predictor scale.
 >
 > ### Check it by hand
 >
-> Take $M = 4$ integration points whose comparator linear predictors are
-> $\eta = (-0.8, -0.2, 0.1, 0.5)$. The inverse logit gives
-> $p = (0.310, 0.450, 0.525, 0.622)$, so
-> $\bar p_{\mathrm{cmp}} = (0.310 + 0.450 + 0.525 + 0.622)/4 = 0.477$.
-> If the comparator published $r = 24$ events out of $n = 50$, the
-> aggregate likelihood contribution is $\mathrm{Bin}(50, 0.477)$
+> Take $`M = 4`$ integration points whose comparator linear predictors are
+> $`\eta = (-0.8, -0.2, 0.1, 0.5)`$. The inverse logit gives
+> $`p = (0.310, 0.450, 0.525, 0.622)`$, so
+> $`\bar p_{\mathrm{cmp}} = (0.310 + 0.450 + 0.525 + 0.622)/4 = 0.477`$.
+> If the comparator published $`r = 24`$ events out of $`n = 50`$, the
+> aggregate likelihood contribution is $`\mathrm{Bin}(50, 0.477)`$
 > evaluated at 24.
 
 ``` r
@@ -1729,8 +1729,8 @@ stopifnot(abs(p_bar - 0.477) < 1e-3)
 
 For a continuous outcome the integration averages the response-scale
 mean (the linear predictor itself under the identity link, or its
-exponential under the log link) to give $\bar\theta_{\mathrm{cmp}}$, and
-the published mean $\bar y$ with standard error $\mathrm{se}$ gets a
+exponential under the log link) to give $`\bar\theta_{\mathrm{cmp}}`$, and
+the published mean $`\bar y`$ with standard error $`\mathrm{se}`$ gets a
 normal likelihood that treats the standard error as a known constant:
 
 <a id="eq-agd-normal"></a>
@@ -1745,7 +1745,7 @@ $$
 error at face value is what makes a comparator mean from a large trial
 constrain the model more tightly than one from a small trial, exactly as
 it should. The IPD continuous outcome also carries its own residual
-standard deviation $\sigma$, a parameter estimated from the
+standard deviation $`\sigma`$, a parameter estimated from the
 individual-level data and given the prior of
 [Section 12](#sec-priors).
 
@@ -1754,10 +1754,10 @@ individual-level data and given the prior of
 ## 10.3 Poisson, and the log-sum-exp trick
 
 For counts the rate must be averaged on the natural scale and then
-scaled by the comparator exposure $E$. Because the linear predictor
+scaled by the comparator exposure $`E`$. Because the linear predictor
 lives on the log scale, that natural-scale average is a *log of a mean
 of exponentials*. Computing it directly as `log(mean(exp(eta)))` would
-overflow to infinity for even moderately large $\eta$, so the model uses
+overflow to infinity for even moderately large $`\eta`$, so the model uses
 the numerically stable **log-sum-exp** identity
 
 <a id="eq-logmeanexp"></a>
@@ -1769,10 +1769,10 @@ $$
  \qquad(22)
 $$
 
-where $\operatorname{logsumexp}$ subtracts the largest $\eta_m$ before
+where $`\operatorname{logsumexp}`$ subtracts the largest $`\eta_m`$ before
 exponentiating and adds it back afterward, so the exponential never
 overflows. The comparator log-rate is then
-$\log E + \operatorname{logMeanExp}(\eta_{\mathrm{cmp}})$, and the
+$`\log E + \operatorname{logMeanExp}(\eta_{\mathrm{cmp}})`$, and the
 published count gets a Poisson likelihood (in `mlumr_poisson_spfa.stan`:
 `r_agd[k] ~ poisson_log(log_lambda_agd_bar)`).
 
@@ -1796,7 +1796,7 @@ stopifnot(is.infinite(naive), abs(stable - 809.31) < 0.01)
 ```
 
 The direct computation returns `Inf`; the stable one returns the correct
-$809.31$. Stan’s built-in `log_sum_exp` uses the same shift.
+$`809.31`$. Stan’s built-in `log_sum_exp` uses the same shift.
 
 <a id="sec-agd-survival-pointer"></a>
 
@@ -1815,7 +1815,7 @@ after developing survival analysis from first principles.
 
 Equations [Equation 13](#eq-ipd) and
 [Equation 16](#eq-agd) wrote a single
-coefficient vector $\beta$. That is the **shared prognostic factor
+coefficient vector $`\beta`$. That is the **shared prognostic factor
 assumption** (SPFA): the covariates act identically under both
 treatments, so their terms cancel in the conditional contrast and the
 model is maximally parsimonious. SPFA coincides with the **shared effect
@@ -1825,8 +1825,8 @@ modify the treatment effect in the same direction and magnitude in both
 arms.
 
 The **relaxed** model drops that assumption, giving the index and
-comparator their own coefficient vectors $\beta_{\mathrm{idx}}$ and
-$\beta_{\mathrm{cmp}}$ and so permitting effect modification. The
+comparator their own coefficient vectors $`\beta_{\mathrm{idx}}`$ and
+$`\beta_{\mathrm{cmp}}`$ and so permitting effect modification. The
 effect-modification parameter is their difference,
 
 <a id="eq-deltabeta"></a>
@@ -1836,16 +1836,16 @@ $$
  \qquad(23)
 $$
 
-and SPFA is the special case $\Delta\beta = 0$. The price is
-identifiability. The index coefficients $\beta_{\mathrm{idx}}$ are
+and SPFA is the special case $`\Delta\beta = 0`$. The price is
+identifiability. The index coefficients $`\beta_{\mathrm{idx}}`$ are
 estimated from the IPD, one observation per patient, and so are pinned
-down well. But $\beta_{\mathrm{cmp}}$ is identified *only* through the
+down well. But $`\beta_{\mathrm{cmp}}`$ is identified *only* through the
 aggregate likelihood, which sees the comparator covariates only as
 integrated averages. With a single AgD row there is essentially one
 aggregate constraint trying to determine a whole coefficient vector, so
-$\beta_{\mathrm{cmp}}$ is weakly identified. With $K$ covariates there
-are $K + 1$ comparator parameters (the intercept and
-$\beta_{\mathrm{cmp}}$), so at least $K + 1$ distinct AgD rows are
+$`\beta_{\mathrm{cmp}}`$ is weakly identified. With $`K`$ covariates there
+are $`K + 1`$ comparator parameters (the intercept and
+$`\beta_{\mathrm{cmp}}`$), so at least $`K + 1`$ distinct AgD rows are
 needed, and for an identity link the rows must also differ in every
 covariate direction. `check_identification()` screens a data object for
 both conditions: it centers and scales the subgroup mean profiles and
@@ -1878,21 +1878,21 @@ baseline, and assembles the aggregate survival likelihood promised in
 
 ## 11.1 Survival, hazard, cumulative hazard
 
-Let $T \ge 0$ be the time to the event. Three functions describe its
+Let $`T \ge 0`$ be the time to the event. Three functions describe its
 distribution, each recoverable from the others.
 
-- The **survival function** $S(t) = P(T > t)$: the probability of still
-  being event-free at time $t$. It starts at $S(0) = 1$ and decreases
+- The **survival function** $`S(t) = P(T > t)`$: the probability of still
+  being event-free at time $`t`$. It starts at $`S(0) = 1`$ and decreases
   toward 0.
-- The **hazard** $h(t)$: the instantaneous event rate among those still
-  at risk, $h(t) = f(t)/S(t)$ where $f$ is the density of $T$. It is the
-  “force of mortality” at time $t$, and it can rise, fall, or stay flat.
-- The **cumulative hazard** $H(t) = \int_0^t h(s)\,\mathrm{d}s$: the
-  hazard accumulated up to $t$.
+- The **hazard** $`h(t)`$: the instantaneous event rate among those still
+  at risk, $`h(t) = f(t)/S(t)`$ where $`f`$ is the density of $`T`$. It is the
+  “force of mortality” at time $`t`$, and it can rise, fall, or stay flat.
+- The **cumulative hazard** $`H(t) = \int_0^t h(s)\,\mathrm{d}s`$: the
+  hazard accumulated up to $`t`$.
 
 The link between them is the single most useful identity in survival
 analysis. Since $h(t) = f(t)/S(t) = -\frac{\mathrm{d}}{\mathrm{d}t}\log
-S(t)$, integrating from 0 to $t$ gives $-\log S(t) = H(t)$, hence
+S(t)$`, integrating from 0 to `$t$` gives `$-\log S(t) = H(t)$, hence
 
 <a id="eq-s-exp-h"></a>
 
@@ -1903,7 +1903,7 @@ $$
 
 Model the hazard and you get the survival function for free, and vice
 versa. Everything below specifies a hazard (parametrically or with a
-spline) and reads off $S$ through
+spline) and reads off $`S`$ through
 [Equation 24](#eq-s-exp-h).
 
 <a id="sec-censoring"></a>
@@ -1922,27 +1922,27 @@ Table 6: Likelihood contributions by censoring status.
 
 | Status | Meaning | What we know | Likelihood term |
 |:---|:---|:---|:---|
-| 1 | event observed at $t$ | $T = t$ | $f(t) = h(t)\,S(t)$ |
-| 0 | right-censored at $t$ | $T > t$ | $S(t)$ |
-| 2 | left-censored at $t$ | $T \le t$ | $1 - S(t)$ |
-| 3 | interval-censored in $(t_L, t_R]$ | $t_L < T \le t_R$ | $S(t_L) - S(t_R)$ |
+| 1 | event observed at $`t`$ | $`T = t`$ | $`f(t) = h(t)\,S(t)`$ |
+| 0 | right-censored at $`t`$ | $`T > t`$ | $`S(t)`$ |
+| 2 | left-censored at $`t`$ | $`T \le t`$ | $`1 - S(t)`$ |
+| 3 | interval-censored in $`(t_L, t_R]`$ | $`t_L < T \le t_R`$ | $`S(t_L) - S(t_R)`$ |
 
 </div>
 
 Right-censoring (status 0) is overwhelmingly the most common: the
-patient was event-free when last seen. Its contribution $S(t)$ says only
-“the event came later than $t$”. An observed event (status 1)
-contributes the density $f(t) = h(t)S(t)$, which on the log scale is
-$\log h(t) + \log S(t)$, neatly separating the hazard at the event from
+patient was event-free when last seen. Its contribution $`S(t)`$ says only
+“the event came later than $`t`$”. An observed event (status 1)
+contributes the density $`f(t) = h(t)S(t)`$, which on the log scale is
+$`\log h(t) + \log S(t)`$, neatly separating the hazard at the event from
 the survival up to it.
 
 **Delayed entry** (left truncation) handles patients who enter the risk
-set only at some time $t_{\text{entry}} > 0$ (for example, time since
+set only at some time $`t_{\text{entry}} > 0`$ (for example, time since
 diagnosis when follow-up begins later). The fix is to condition on
 having survived to entry: divide every contribution by
-$S(t_{\text{entry}})$, which on the log scale subtracts
-$\log S(t_{\text{entry}})$. The Stan code builds each contribution from
-the increment $\log S(t \mid x) - \log S(t_{\text{entry}} \mid x)$
+$`S(t_{\text{entry}})`$, which on the log scale subtracts
+$`\log S(t_{\text{entry}})`$. The Stan code builds each contribution from
+the increment $`\log S(t \mid x) - \log S(t_{\text{entry}} \mid x)`$
 computed directly (`log_surv_increment()` in `survival_functions.stan`),
 which avoids cancellation when both terms are large.
 
@@ -1954,33 +1954,33 @@ Covariates enter the hazard in one of two classical ways, and which one
 applies depends on the distribution.
 
 - **Proportional hazards** (PH): covariates scale the whole baseline
-  hazard multiplicatively, $h(t \mid x) = h_0(t)\exp(\eta)$. A unit
+  hazard multiplicatively, $`h(t \mid x) = h_0(t)\exp(\eta)`$. A unit
   change in a covariate multiplies the hazard by a constant at every
   time, so the treatment contrast $\mu_{\mathrm{idx}} -
   \mu_{\mathrm{cmp}}$ is a **log hazard ratio**.
 - **Accelerated failure time** (AFT): covariates rescale *time itself*,
-  $S(t \mid x) = S_0(t \exp(-\eta))$, stretching or compressing the
+  $`S(t \mid x) = S_0(t \exp(-\eta))`$, stretching or compressing the
   survival curve along the time axis. The contrast is then a **log time
   ratio**: how much longer (or shorter) event-free time runs.
 
 `mlumr` offers both, across nine parametric distributions, plus a
 flexible spline baseline.
 [Table 11](#tbl-survdist) in Appendix C
-lists every one with its $S$, $h$, and $H$; the main text derives the
+lists every one with its $`S`$, $`h`$, and $`H`$; the main text derives the
 two that anchor the rest.
 
 <a id="sec-param-dists"></a>
 
 ## 11.4 Two parametric distributions in full
 
-The **exponential** distribution has a constant hazard $h(t) = \lambda$,
-so $H(t) = \lambda t$ and $S(t) = e^{-\lambda t}$. It is the memoryless
+The **exponential** distribution has a constant hazard $`h(t) = \lambda`$,
+so $`H(t) = \lambda t`$ and $`S(t) = e^{-\lambda t}`$. It is the memoryless
 special case: the event rate never changes with time. Under the PH
-parameterization $\lambda = \exp(\eta)$.
+parameterization $`\lambda = \exp(\eta)`$.
 
-The **Weibull** distribution adds a shape parameter $k > 0$ that lets
-the hazard rise ($k > 1$), fall ($k < 1$), or stay constant ($k = 1$,
-recovering the exponential). In the AFT scale form with scale $\sigma$,
+The **Weibull** distribution adds a shape parameter $`k > 0`$ that lets
+the hazard rise ($`k > 1`$), fall ($`k < 1`$), or stay constant ($`k = 1`$,
+recovering the exponential). In the AFT scale form with scale $`\sigma`$,
 
 <a id="eq-weibull"></a>
 
@@ -1997,10 +1997,10 @@ $$
 >
 > ### Check it by hand
 >
-> For a Weibull with shape $k = 2$ and scale $\sigma = 10$:
-> $S(5) = \exp(-(5/10)^2) = \exp(-0.25) = 0.7788$, and the hazard
-> $h(5) = (2/10)(5/10)^{1} = 0.2 \times 0.5 = 0.1$. A rising hazard
-> ($k = 2 > 1$): risk accumulates with time.
+> For a Weibull with shape $`k = 2`$ and scale $`\sigma = 10`$:
+> $`S(5) = \exp(-(5/10)^2) = \exp(-0.25) = 0.7788`$, and the hazard
+> $`h(5) = (2/10)(5/10)^{1} = 0.2 \times 0.5 = 0.1`$. A rising hazard
+> ($`k = 2 > 1`$): risk accumulates with time.
 
 ``` r
 t <- seq(0.05, 10, length.out = 400)
@@ -2032,7 +2032,7 @@ extrapolation.](images/mathematical-foundations/parametric-hazards-1.png)
 ## 11.5 The M-spline flexible baseline
 
 A parametric distribution commits to a single hazard shape. The flexible
-alternative leaves the **baseline hazard** $h_0(t)$ unspecified and
+alternative leaves the **baseline hazard** $`h_0(t)`$ unspecified and
 estimates it from the data with a spline, which is the package’s
 `distribution = "mspline"` (and its degree-zero special case, the
 piecewise-exponential model) ([D. M. Phillippo et al.
@@ -2040,7 +2040,7 @@ piecewise-exponential model) ([D. M. Phillippo et al.
 2002](#ref-RoystonParmar2002)).
 
 A **spline** is a smooth curve built as a weighted sum of simple “basis”
-bumps. `mlumr` uses **M-spline** basis functions $M_j(t)$, which are
+bumps. `mlumr` uses **M-spline** basis functions $`M_j(t)`$, which are
 nonnegative (so the hazard they build is never negative), and writes the
 baseline hazard and cumulative hazard as
 
@@ -2053,10 +2053,10 @@ H_0(t) = \sum_{j=1}^{J} s_j\, I_j(t),
  \qquad(26)
 $$
 
-where $I_j(t) = \int_0^t M_j(u)\,\mathrm{d}u$ is the integrated M-spline
+where $`I_j(t) = \int_0^t M_j(u)\,\mathrm{d}u`$ is the integrated M-spline
 (an **I-spline**), so the cumulative hazard comes for free from the same
 coefficients ([Ramsay 1988](#ref-Ramsay1988)). The coefficients
-$s = (s_1, \dots, s_J)$ are constrained to be nonnegative and to sum to
+$`s = (s_1, \dots, s_J)`$ are constrained to be nonnegative and to sum to
 1 (a **simplex**), which fixes the overall hazard scale and lets the
 intercepts carry it. The simplex is built from unconstrained parameters
 by the **softmax** transform,
@@ -2077,26 +2077,26 @@ with the first log-ratio pinned to 0 for identifiability (in Stan,
 >
 > ### Check it by hand
 >
-> A two-step softmax with log-ratios $(0, 0.5)$ gives unnormalized
-> weights $(e^0, e^{0.5}) = (1, 1.6487)$, summing to $2.6487$, so
-> $s = (0.3775, 0.6225)$. The coefficients are positive and sum to 1, as
+> A two-step softmax with log-ratios $`(0, 0.5)`$ gives unnormalized
+> weights $`(e^0, e^{0.5}) = (1, 1.6487)`$, summing to $`2.6487`$, so
+> $`s = (0.3775, 0.6225)`$. The coefficients are positive and sum to 1, as
 > a simplex must.
 
 **Knots.** The basis bumps are anchored at **knots** placed along the
 time axis. `make_knots()` fixes the lower boundary knot at zero, so that
-$H_0(0) = 0$, puts the upper boundary knot at the maximum observed time
+$`H_0(0) = 0`$, puts the upper boundary knot at the maximum observed time
 across both data sources, and places the internal knots (7 by default)
 at quantiles of the pooled event times, so the spline has more
 resolution where events occur; `type = "equal"` spaces them evenly
 instead. The integrated basis functions all equal 1 at the upper
-boundary knot, so with simplex weights $H_0$ equals 1 there and the
+boundary knot, so with simplex weights $`H_0`$ equals 1 there and the
 intercepts carry the hazard scale. A rule of thumb keeps the number of
 coefficients below half the number of events.
 
 **Smoothing.** Left unconstrained, a wiggly spline can overfit. `mlumr`
-places a **random-walk** smoothing prior on the log-ratios $\ell_j$:
+places a **random-walk** smoothing prior on the log-ratios $`\ell_j`$:
 each is centered on its predecessor, so the prior pulls the hazard
-toward smoothness, with a half-normal scale $\sigma_{\text{smooth}}$
+toward smoothness, with a half-normal scale $`\sigma_{\text{smooth}}`$
 controlling how much wiggle is allowed (estimated from the data). Two
 refinements make this principled under uneven knots: the random-walk
 steps are weighted by the square root of the knot gaps
@@ -2174,9 +2174,9 @@ consumes this reconstruction. Each pseudo-patient is then treated like
 any comparator individual: their covariates are unknown, so they are
 integrated over the comparator covariate grid.
 
-Concretely, for pseudo-patient $j$ the aggregate survival likelihood
+Concretely, for pseudo-patient $`j`$ the aggregate survival likelihood
 averages that patient’s status-appropriate contribution
-([Table 6](#tbl-censoring)) over the $M$
+([Table 6](#tbl-censoring)) over the $`M`$
 integration points, on the natural scale, via log-sum-exp:
 
 <a id="eq-agd-survival"></a>
@@ -2220,13 +2220,13 @@ Table 7: The prior families in mlumr.
 |:---|:---|:---|:---|
 | `prior_normal(mean, sd)` | normal | light tails | intercepts, coefficients |
 | `prior_student_t(df, mean, sd)` | Student t | heavier tails (df 3 to 7) | robust coefficients |
-| `prior_cauchy(mean, sd)` | Cauchy ($t$ with df 1) | very heavy tails | use with care |
+| `prior_cauchy(mean, sd)` | Cauchy ($`t`$ with df 1) | very heavy tails | use with care |
 | `prior_exponential(rate)` | exponential | positive scalar | scale parameters |
 
 </div>
 
 For a parameter constrained positive (a residual standard deviation
-$\sigma$, a survival shape, the spline smoothing scale), the same normal
+$`\sigma`$, a survival shape, the spline smoothing scale), the same normal
 or Student-t prior is simply **truncated at zero** by Stan’s `<lower=0>`
 declaration, turning a normal into a half-normal with no separate object
 needed. An exponential prior is accepted for these positive scale
@@ -2251,11 +2251,11 @@ Table 8: Default priors.
 
 | Parameter | Default prior |
 |:---|:---|
-| Intercepts $\mu_{\mathrm{idx}}, \mu_{\mathrm{cmp}}$ | $\mathrm{N}(0, 10^2)$ |
-| Coefficients $\beta$ | $\mathrm{N}(0, 2.5^2)$ |
-| Residual SD $\sigma$ (normal family) | half-$\mathrm{N}(0, 2.5^2)$ |
-| Survival shape (aux) | half-$\mathrm{N}(0, 2^2)$ |
-| Spline smoothing $\sigma_{\text{smooth}}$ | half-$\mathrm{N}(0, 1)$ |
+| Intercepts $`\mu_{\mathrm{idx}}, \mu_{\mathrm{cmp}}`$ | $`\mathrm{N}(0, 10^2)`$ |
+| Coefficients $`\beta`$ | $`\mathrm{N}(0, 2.5^2)`$ |
+| Residual SD $`\sigma`$ (normal family) | half-$`\mathrm{N}(0, 2.5^2)`$ |
+| Survival shape (aux) | half-$`\mathrm{N}(0, 2^2)`$ |
+| Spline smoothing $`\sigma_{\text{smooth}}`$ | half-$`\mathrm{N}(0, 1)`$ |
 
 </div>
 
@@ -2263,10 +2263,10 @@ Table 8: Default priors.
 >
 > ### Check it by hand
 >
-> What does $\mathrm{N}(0, 2.5^2)$ imply on the logit scale? A
+> What does $`\mathrm{N}(0, 2.5^2)`$ imply on the logit scale? A
 > coefficient is a log odds ratio, and a 95% prior interval of
-> $\pm 1.96 \times 2.5 = \pm 4.9$ corresponds to odds ratios from
-> $e^{-4.9} = 0.0075$ to $e^{4.9} = 134$. This calculation describes the
+> $`\pm 1.96 \times 2.5 = \pm 4.9`$ corresponds to odds ratios from
+> $`e^{-4.9} = 0.0075`$ to $`e^{4.9} = 134`$. This calculation describes the
 > default’s implications; it does not establish that those effects are
 > plausible for a particular application.
 
@@ -2277,7 +2277,7 @@ covariate’s standard deviation, so one prior specification adapts to
 every covariate’s units automatically.
 
 **The comparator prior.** The relaxed model’s weakly identified
-$\beta_{\mathrm{cmp}}$
+$`\beta_{\mathrm{cmp}}`$
 ([Section 10.5](#sec-spfa-relaxed)) is
 where the prior matters most. The `prior_beta_comparator` argument
 regularizes it; tightening it pulls the relaxed model toward SPFA, and
@@ -2310,7 +2310,7 @@ Read left to right, this is the whole document in one line: the IPD term
 is the GLM of Part I
 ([Section 4](#sec-glm) and
 [Equation 13](#eq-ipd)); the
-$\bar p_{\mathrm{cmp},k}$ inside the AgD term is the integral of
+$`\bar p_{\mathrm{cmp},k}`$ inside the AgD term is the integral of
 [Section 9](#sec-integration) evaluated
 on the grid ([Equation 20](#eq-pbar));
 and the prior terms are those of
@@ -2320,17 +2320,17 @@ families, swap the two likelihood terms for their
 [Section 11](#sec-survival) versions; the
 structure is identical.
 
-The parameter count is small: SPFA has $2 + p$ parameters (two
+The parameter count is small: SPFA has $`2 + p`$ parameters (two
 intercepts and the shared coefficient vector), plus any family auxiliary
-($\sigma$, a survival shape, the $J - 1$ spline log-ratios and
-$\sigma_{\text{smooth}}$). The relaxed model adds another $p$ for
-$\beta_{\mathrm{cmp}}$. Stan receives this as a data list (the design
+($`\sigma`$, a survival shape, the $`J - 1`$ spline log-ratios and
+$`\sigma_{\text{smooth}}`$). The relaxed model adds another $`p`$ for
+$`\beta_{\mathrm{cmp}}`$. Stan receives this as a data list (the design
 matrices, the integration grids, the prior hyperparameters) and returns
 posterior draws of every parameter, plus the generated quantities of
 Part IV. The pipeline, end to end:
 
 1.  **Data in.** `set_ipd()` and `set_agd()` define the two sources;
-    `add_integration()` builds the grid $\tilde x_1, \dots, \tilde x_M$
+    `add_integration()` builds the grid $`\tilde x_1, \dots, \tilde x_M`$
     ([Section 9](#sec-integration)).
 2.  **Model.** `mlumr()` assembles 2 for the chosen family, link, and
     SPFA/relaxed model.
@@ -2377,8 +2377,8 @@ where the index population is represented by the IPD covariates and the
 comparator population by the integration grid (with several AgD rows,
 each row’s grid average is weighted by the population the row
 represents: its sample size for binomial and normal rows, its exposure
-for Poisson rows), $\mu_t$ is the intercept of treatment $t$, and
-$\beta_t$ is the shared $\beta$ (SPFA) or the treatment-specific one
+for Poisson rows), $`\mu_t`$ is the intercept of treatment $`t`$, and
+$`\beta_t`$ is the shared $`\beta`$ (SPFA) or the treatment-specific one
 (relaxed). Computing
 [Equation 30](#eq-cell) for all four
 cells, on every draw, yields four columns of draws; every estimand below
@@ -2392,9 +2392,9 @@ handled correctly and no delta method is needed.
 
 ## 14.2 Binomial estimands
 
-For binary outcomes, with $p_{t,P}$ the cell probability of
+For binary outcomes, with $`p_{t,P}`$ the cell probability of
 [Equation 30](#eq-cell), each population
-$P$ yields three estimands:
+$`P`$ yields three estimands:
 
 <a id="eq-binomial-estimands"></a>
 
@@ -2422,10 +2422,10 @@ respectively.
 ## 14.3 Continuous and count estimands
 
 For continuous outcomes the estimand is the **mean difference**
-$\mathrm{MD}_P = \bar\theta_{\mathrm{idx},P} - \bar\theta_{\mathrm{cmp},P}$,
+$`\mathrm{MD}_P = \bar\theta_{\mathrm{idx},P} - \bar\theta_{\mathrm{cmp},P}`$,
 collapsible and reported on the outcome’s own scale. For counts the
 estimand is the **rate ratio**
-$\mathrm{RR}_P = \bar\lambda_{\mathrm{idx},P} / \bar\lambda_{\mathrm{cmp},P}$
+$`\mathrm{RR}_P = \bar\lambda_{\mathrm{idx},P} / \bar\lambda_{\mathrm{cmp},P}`$
 on the natural scale (null value 1), with the cell rates
 exposure-weighted across AgD rows.
 
@@ -2445,7 +2445,7 @@ hazards.
   the contrast is an intercept difference under the model’s
   normalization, not a treatment effect.
 - **Scalar marginal effect.** For the PH distributions `delta_index` and
-  `delta_comparator` are marginal log hazard ratios in the $t \to 0$
+  `delta_comparator` are marginal log hazard ratios in the $`t \to 0`$
   limit, $\log \mathbb{E}_x[e^{\eta_{\mathrm{idx}}(x)}] - \log
   \mathbb{E}_x[e^{\eta_{\mathrm{cmp}}(x)}]$ in each population;
   `marginal_effects()` exponentiates them and, when the arms have
@@ -2454,11 +2454,11 @@ hazards.
   $\exp(\mathbb{E}_x[\eta_{\mathrm{idx}}(x)] -
   \mathbb{E}_x[\eta_{\mathrm{cmp}}(x)])$, a population time ratio when
   one shape and one coefficient vector are shared.
-- **Marginal survival curves.** $\bar S_{t,P}(\cdot)$, each cell’s
+- **Marginal survival curves.** $`\bar S_{t,P}(\cdot)`$, each cell’s
   population-averaged survival curve, the survival analogue of
   [Equation 30](#eq-cell).
 - **Marginal hazard.** The population hazard is *survivor-weighted*, not
-  a plain average, because at time $t$ only those still at risk
+  a plain average, because at time $`t`$ only those still at risk
   contribute: <a id="eq-marginal-hazard"></a>
 
 $$
@@ -2466,20 +2466,20 @@ $$
    \qquad(32)
 $$
 - **Time-varying marginal log hazard ratio.**
-  $\log\big(\bar h_{\mathrm{idx}}(t) / \bar h_{\mathrm{cmp}}(t)\big)$,
+  $`\log\big(\bar h_{\mathrm{idx}}(t) / \bar h_{\mathrm{cmp}}(t)\big)`$,
   which moves over time even when the conditional hazards are
   proportional, because the hazard ratio is non-collapsible
   ([Section 7.3](#sec-collapsibility)),
   and moves further under the relaxed model.
-- **Restricted mean survival time** (RMST) up to a horizon $\tau$, the
+- **Restricted mean survival time** (RMST) up to a horizon $`\tau`$, the
   area under the survival curve, $\mathrm{RMST}(\tau) = \int_0^\tau
   \bar S(t)\,\mathrm{d}t$, with the **RMST difference** as a collapsible
   time-scale contrast. `mlumr` computes the integral by the trapezoidal
   rule over a grid of `n_rmst_grid` points (default 100) from zero to
   `rmst_horizon`.
-- **Median survival**, the time at which $\bar S(t) = 0.5$, found by
+- **Median survival**, the time at which $`\bar S(t) = 0.5`$, found by
   linear interpolation of the survival curve over `pred_times`, with
-  $S(0) = 1$ as the first point.
+  $`S(0) = 1`$ as the first point.
 
 The RMST integral is worth seeing concretely, since it is just the area
 under a curve.
@@ -2562,8 +2562,8 @@ posterior that the sampler traverses slowly. `mlumr` centers every
 covariate at a pooled mean of the IPD rows and the declared AgD means,
 each AgD row weighted by the population it represents
 (`.mlumr_center_covariates()`), so the intercept becomes the linear
-predictor at the average patient. At the likelihood level, shifting $x$
-by a constant $\bar x$ and absorbing $\bar x^\top \beta$ into the
+predictor at the average patient. At the likelihood level, shifting $`x`$
+by a constant $`\bar x`$ and absorbing $`\bar x^\top \beta`$ into the
 intercept leaves every linear predictor,
 
 <a id="eq-centering"></a>
@@ -2578,7 +2578,7 @@ and therefore every cell of
 However, `mlumr` places the supplied intercept prior on the centered
 intercept. Unless that prior is transformed jointly with the slopes,
 `center = TRUE` and `center = FALSE` can induce different priors and
-different posteriors. The package stores $\bar x$ so that `predict()`
+different posteriors. The package stores $`\bar x`$ so that `predict()`
 can map raw covariate values back onto the model scale.
 
 <a id="sec-qr"></a>
@@ -2587,10 +2587,10 @@ can map raw covariate values back onto the model scale.
 
 Correlated covariates produce correlated coefficients, another hard
 shape for the sampler. The fix is the **thin QR decomposition**. Stack
-the full design matrix $D$ (intercept dummies plus covariates, IPD rows
-above integration rows) and factor it as $D = QR$, where $Q$ has
-orthonormal columns (uncorrelated, unit-scale) and $R$ is upper
-triangular. Sampling is done on the rotated coefficients $\tilde\beta$
+the full design matrix $`D`$ (intercept dummies plus covariates, IPD rows
+above integration rows) and factor it as $`D = QR`$, where $`Q`$ has
+orthonormal columns (uncorrelated, unit-scale) and $`R`$ is upper
+triangular. Sampling is done on the rotated coefficients $`\tilde\beta`$
 and the original coefficients recovered afterward:
 
 <a id="eq-qr"></a>
@@ -2602,14 +2602,14 @@ D = QR, \qquad
  \qquad(34)
 $$
 
-`mlumr` scales $Q$ by $\sqrt{N - 1}$ (and $R$ correspondingly) so the
+`mlumr` scales $`Q`$ by $`\sqrt{N - 1}`$ (and $`R`$ correspondingly) so the
 rotated coefficients have a standard regression scale, then recovers
-$\texttt{allbeta} = R^{-1}\tilde\beta$ in Stan, with the first two
-entries the intercepts. Because the map $\tilde\beta \mapsto \beta$ is
+$`\texttt{allbeta} = R^{-1}\tilde\beta`$ in Stan, with the first two
+entries the intercepts. Because the map $`\tilde\beta \mapsto \beta`$ is
 linear and fixed (it does not depend on the parameters), the priors,
-which `mlumr` places on the *original* $\beta$, need no Jacobian
+which `mlumr` places on the *original* $`\beta`$, need no Jacobian
 adjustment; the transform is pure bookkeeping. QR is off by default
-(`qr = FALSE`): then $R^{-1}$ is the identity, $\tilde\beta = \beta$,
+(`qr = FALSE`): then $`R^{-1}`$ is the identity, $`\tilde\beta = \beta`$,
 and the logit and identity-link models use Stan’s fused
 `bernoulli_logit_glm` and `normal_id_glm` likelihoods.
 
@@ -2669,8 +2669,8 @@ adjustment moves the answer.
 ## 16.1 The delta method
 
 Both benchmarks need standard errors for transformed quantities, and
-both use the **delta method**: if an estimate $\hat\theta$ has standard
-error $\mathrm{se}(\hat\theta)$, then a smooth function $f(\hat\theta)$
+both use the **delta method**: if an estimate $`\hat\theta`$ has standard
+error $`\mathrm{se}(\hat\theta)`$, then a smooth function $`f(\hat\theta)`$
 has approximate standard error
 
 <a id="eq-delta"></a>
@@ -2680,10 +2680,10 @@ $$
  \qquad(35)
 $$
 
-a first-order Taylor expansion: near $\hat\theta$ the function looks
-linear with slope $f'$, so it scales the standard error by $|f'|$. For
+a first-order Taylor expansion: near $`\hat\theta`$ the function looks
+linear with slope $`f'`$, so it scales the standard error by $`|f'|`$. For
 several parameters the scalar derivative becomes a gradient and the
-variance a quadratic form $\nabla f^\top V \nabla f$.
+variance a quadratic form $`\nabla f^\top V \nabla f`$.
 
 <a id="sec-naive"></a>
 
@@ -2715,10 +2715,10 @@ together; it is not an estimate of bias removed by adjustment.
 >
 > ### Check it by hand
 >
-> With $r = 24$ events out of $n = 50$ in one arm, the log-odds standard
+> With $`r = 24`$ events out of $`n = 50`$ in one arm, the log-odds standard
 > error contribution is
-> $\sqrt{1/24 + 1/26} = \sqrt{0.0417 + 0.0385} = \sqrt{0.0801} = 0.283$
-> (here $a = 24$ events, $b = 26$ non-events).
+> $`\sqrt{1/24 + 1/26} = \sqrt{0.0417 + 0.0385} = \sqrt{0.0801} = 0.283`$
+> (here $`a = 24`$ events, $`b = 26`$ non-events).
 
 <a id="sec-stc"></a>
 
@@ -2792,7 +2792,7 @@ models emit.
 
 The **deviance information criterion** (DIC) ([Spiegelhalter et al.
 2002](#ref-Spiegelhalter2002)) trades fit against complexity. With
-deviance $D = -2\log L$ evaluated per draw, `mlumr` uses the
+deviance $`D = -2\log L`$ evaluated per draw, `mlumr` uses the
 variance-based effective number of parameters ([Gelman et al.
 2004](#ref-Gelman2004))
 
@@ -2810,18 +2810,18 @@ multimodal posteriors than the plug-in alternative. Lower DIC is better.
 **WAIC** and **PSIS-LOO** ([Vehtari, Gelman, and Gabry
 2017](#ref-Vehtari2017)) estimate out-of-sample predictive accuracy more
 directly from the same pointwise log-likelihoods, with LOO reporting
-Pareto-$k$ diagnostics that flag observations the approximation handles
+Pareto-$`k`$ diagnostics that flag observations the approximation handles
 poorly.
 
 > [!TIP]
 >
 > ### Check it by hand
 >
-> Suppose four posterior draws give deviances $D = (100, 104, 102, 98)$.
-> Then $\bar D = 101$, the sample variance is
+> Suppose four posterior draws give deviances $`D = (100, 104, 102, 98)`$.
+> Then $`\bar D = 101`$, the sample variance is
 > $\operatorname{Var}(D) = \frac{1}{3}\big[(-1)^2 + 3^2 + 1^2 + (-3)^2\big]
-> = 20/3 = 6.667$, so $p_D = 3.333$ and
-> $\mathrm{DIC} = 101 + 3.333 = 104.333$.
+> = 20/3 = 6.667$`, so `$p_D = 3.333$ and
+> $`\mathrm{DIC} = 101 + 3.333 = 104.333`$.
 
 ``` r
 D <- c(100, 104, 102, 98)            # per-draw deviance, -2 log L
@@ -2844,12 +2844,12 @@ stopifnot(abs(DIC - 104.333) < 1e-2)
 
 Two model-level checks close the loop. `prior_sensitivity()` refits
 under perturbed priors and reports how much each estimand moves, which
-matters most for the regularized $\beta_{\mathrm{cmp}}$ of the relaxed
+matters most for the regularized $`\beta_{\mathrm{cmp}}`$ of the relaxed
 model
 ([Section 10.5](#sec-spfa-relaxed)). And
 the integration doubling check of
 [Section 9.4](#sec-check-integration)
-becomes a model diagnostic: refit with a larger $M$ and confirm the
+becomes a model diagnostic: refit with a larger $`M`$ and confirm the
 estimands hold still. If they drift, the integration grid, not the data,
 was driving the answer.
 
@@ -2884,7 +2884,7 @@ main limitations:
 - **Untestable exchangeability.** No within-trial randomized contrast
   can reveal residual confounding in the unanchored two-trial setting.
   The covariate set must be argued, not tested.
-- **Weak identification of $\beta_{\mathrm{cmp}}$.** The relaxed model’s
+- **Weak identification of $`\beta_{\mathrm{cmp}}`$.** The relaxed model’s
   comparator coefficients lean on the prior; report prior sensitivity.
 - **Positivity and extrapolation.** Where the covariate distributions do
   not overlap, the model extrapolates; the integration grid can generate
@@ -2915,21 +2915,21 @@ Table 9: Equation-to-code crosswalk.
 
 | Equation | What it says | Code location |
 |:---|:---|:---|
-| [Equation 13](#eq-ipd) | IPD GLM, $g(\mathbb{E}[y]) = \mu_{\mathrm{idx}} + x^\top\beta$ | `inst/stan/mlumr_binary_spfa.stan` (transformed parameters, `eta_ipd`) |
-| [Equation 16](#eq-agd), [Equation 20](#eq-pbar) | binomial AgD, $\bar p_{\mathrm{cmp}} = \operatorname{mean}(g^{-1})$ | `inst/stan/include/binary_functions.stan`: `integrated_binomial_lpmf()` |
+| [Equation 13](#eq-ipd) | IPD GLM, $`g(\mathbb{E}[y]) = \mu_{\mathrm{idx}} + x^\top\beta`$ | `inst/stan/mlumr_binary_spfa.stan` (transformed parameters, `eta_ipd`) |
+| [Equation 16](#eq-agd), [Equation 20](#eq-pbar) | binomial AgD, $`\bar p_{\mathrm{cmp}} = \operatorname{mean}(g^{-1})`$ | `inst/stan/include/binary_functions.stan`: `integrated_binomial_lpmf()` |
 | [Equation 21](#eq-agd-normal) | normal AgD likelihood | `mlumr_normal_spfa.stan`: `y_agd[k] ~ normal(theta_agd_bar, se_agd[k])` |
 | [Equation 22](#eq-logmeanexp) | Poisson AgD log-sum-exp | `mlumr_poisson_spfa.stan`: `log_lambda_agd_bar` |
 | [Equation 24](#eq-s-exp-h), [Table 6](#tbl-censoring) | survival likelihood by status | `inst/stan/include/survival_functions.stan` (`surv_ll_status`) |
 | [Equation 28](#eq-agd-survival) | integrated pseudo-IPD likelihood | `mlumr_survival_spfa.stan`: `agd_ll[j] = log_sum_exp(ll) - log(n_int)` |
 | [Equation 26](#eq-mspline), [Equation 27](#eq-softmax) | M-spline hazard, simplex | `mlumr_survival_mspline_spfa.stan`: `scoef = softmax(append_row(0, lscoef))` |
-| [Equation 17](#eq-invcdf), [Equation 18](#eq-gausscopula) | Sobol, copula, quantile transform | `R/integration.R`: `.generate_copula_uniforms()` (Sobol points, Cholesky factor of $\Omega$), `.transform_integration_points()` |
+| [Equation 17](#eq-invcdf), [Equation 18](#eq-gausscopula) | Sobol, copula, quantile transform | `R/integration.R`: `.generate_copula_uniforms()` (Sobol points, Cholesky factor of $`\Omega`$), `.transform_integration_points()` |
 | [Equation 19](#eq-spearman-adjust) | Spearman to copula correlation | `R/utils.R`: `cor_adjust_spearman()` |
 | [Equation 33](#eq-centering) | covariate centering | `R/mlumr.R`: `.mlumr_center_covariates()` |
 | [Equation 34](#eq-qr) | thin QR reparameterization | `R/mlumr.R`: `.mlumr_qr_design()`; Stan `allbeta = R_inv * beta_tilde` |
 | [Equation 31](#eq-binomial-estimands) | LOR (always logit), RD, RR | `mlumr_binary_spfa.stan` (generated quantities, `lor_*` from the log event and non-event probabilities) |
 | [Equation 32](#eq-marginal-hazard) | survivor-weighted marginal hazard | `survival_functions.stan`: `log_mean_haz()`; `survival_mspline_functions.stan`: `mspline_log_mean_haz()` |
-| RMST ([Section 14.4](#sec-est-survival)) | trapezoidal rule on $\bar S(t)$ | `survival_functions.stan`: `rmst_param()`; `survival_mspline_functions.stan`: `mspline_rmst()` |
-| [Equation 37](#eq-dic) | DIC, $p_D = \tfrac12\operatorname{Var}(D)$ | `R/diagnostics.R`: `pD <- 0.5 * var(D)` |
+| RMST ([Section 14.4](#sec-est-survival)) | trapezoidal rule on $`\bar S(t)`$ | `survival_functions.stan`: `rmst_param()`; `survival_mspline_functions.stan`: `mspline_rmst()` |
+| [Equation 37](#eq-dic) | DIC, $`p_D = \tfrac12\operatorname{Var}(D)`$ | `R/diagnostics.R`: `pD <- 0.5 * var(D)` |
 | [Equation 36](#eq-naive-lor-se), [Equation 35](#eq-delta) | naive contrasts, delta method | `R/naive.R` |
 | (STC standardization) | Comparator-population G-computation | `R/stc.R` |
 
@@ -2953,54 +2953,54 @@ Table 10: Notation, aligned with the JSS manuscript.
 
 | Symbol | Meaning |
 |:---|:---|
-| $y_i$, $x_i$ | outcome and covariate vector of IPD patient $i$ |
-| $p$ | number of covariates |
-| $\mu_{\mathrm{idx}}, \mu_{\mathrm{cmp}}$ | index and comparator treatment intercepts |
-| $\beta$ | shared prognostic coefficient vector (SPFA) |
-| $\beta_{\mathrm{idx}}, \beta_{\mathrm{cmp}}$ | treatment-specific coefficients (relaxed) |
-| $\Delta\beta$ | effect modification, $\beta_{\mathrm{idx}} - \beta_{\mathrm{cmp}}$ |
-| $\eta_i$ | linear predictor $\mu + x_i^\top\beta$ |
-| $g$, $g^{-1}$ | link and inverse-link function |
-| $f_{\mathrm{cmp}}(x)$ | comparator covariate density |
-| $\tilde x_m$, $M$ | integration point $m$, number of points (`n_int`) |
-| $\bar\theta_{\mathrm{cmp}}$ | model-implied comparator mean outcome ([Equation 16](#eq-agd)) |
-| $\bar p_{\mathrm{cmp}}$ | average comparator event probability ([Equation 20](#eq-pbar)) |
-| $\Omega$, $\rho_S$ | copula correlation matrix, Spearman correlation |
-| $S(t), h(t), H(t)$ | survival, hazard, cumulative hazard |
-| $h_0(t)$, $M_j(t)$, $I_j(t)$ | baseline hazard, M-spline and I-spline basis |
-| $s$, $\sigma_{\text{smooth}}$ | spline simplex coefficients, smoothing scale |
-| $\sigma$ | residual SD (normal family) |
-| $D$, $p_D$ | deviance, effective number of parameters |
-| $Q$, $R$ | thin QR factors of the design matrix |
+| $`y_i`$, $`x_i`$ | outcome and covariate vector of IPD patient $`i`$ |
+| $`p`$ | number of covariates |
+| $`\mu_{\mathrm{idx}}, \mu_{\mathrm{cmp}}`$ | index and comparator treatment intercepts |
+| $`\beta`$ | shared prognostic coefficient vector (SPFA) |
+| $`\beta_{\mathrm{idx}}, \beta_{\mathrm{cmp}}`$ | treatment-specific coefficients (relaxed) |
+| $`\Delta\beta`$ | effect modification, $`\beta_{\mathrm{idx}} - \beta_{\mathrm{cmp}}`$ |
+| $`\eta_i`$ | linear predictor $`\mu + x_i^\top\beta`$ |
+| $`g`$, $`g^{-1}`$ | link and inverse-link function |
+| $`f_{\mathrm{cmp}}(x)`$ | comparator covariate density |
+| $`\tilde x_m`$, $`M`$ | integration point $`m`$, number of points (`n_int`) |
+| $`\bar\theta_{\mathrm{cmp}}`$ | model-implied comparator mean outcome ([Equation 16](#eq-agd)) |
+| $`\bar p_{\mathrm{cmp}}`$ | average comparator event probability ([Equation 20](#eq-pbar)) |
+| $`\Omega`$, $`\rho_S`$ | copula correlation matrix, Spearman correlation |
+| $`S(t), h(t), H(t)`$ | survival, hazard, cumulative hazard |
+| $`h_0(t)`$, $`M_j(t)`$, $`I_j(t)`$ | baseline hazard, M-spline and I-spline basis |
+| $`s`$, $`\sigma_{\text{smooth}}`$ | spline simplex coefficients, smoothing scale |
+| $`\sigma`$ | residual SD (normal family) |
+| $`D`$, $`p_D`$ | deviance, effective number of parameters |
+| $`Q`$, $`R`$ | thin QR factors of the design matrix |
 
 </div>
 
 # Appendix C: Survival distribution reference
 
 All nine parametric survival distributions, with the linear predictor
-$\eta = \mu + x^\top\beta$. PH distributions act on the hazard; AFT
+$`\eta = \mu + x^\top\beta`$. PH distributions act on the hazard; AFT
 distributions rescale time. Auxiliary shape and scale parameters carry
 half-normal priors by default
 ([Section 12](#sec-priors)).
 
 <div id="tbl-survdist">
 
-Table 11: The nine parametric survival distributions. $k$ is a shape,
-$\gamma$ the Gompertz rate, $\sigma$ a log-scale SD, $\kappa$ a gamma
-shape, $\gamma_{\text{reg}}$ the regularized lower incomplete gamma
+Table 11: The nine parametric survival distributions. $`k`$ is a shape,
+$`\gamma`$ the Gompertz rate, $`\sigma`$ a log-scale SD, $`\kappa`$ a gamma
+shape, $`\gamma_{\text{reg}}`$ the regularized lower incomplete gamma
 function.
 
-| Distribution | Type | Survival $S(t)$ | Hazard $h(t)$ |
+| Distribution | Type | Survival $`S(t)`$ | Hazard $`h(t)`$ |
 |:---|:---|:---|:---|
-| Exponential | PH | $\exp(-t\,e^{\eta})$ | $e^{\eta}$ |
-| Weibull | PH | $\exp(-t^{k} e^{\eta})$ | $k\,t^{k-1} e^{\eta}$ |
-| Gompertz | PH | $\exp\!\big(-\tfrac{e^{\eta}}{\gamma}(e^{\gamma t}-1)\big)$ | $e^{\eta} e^{\gamma t}$ |
-| Exponential | AFT | $\exp(-t\,e^{-\eta})$ | $e^{-\eta}$ |
-| Weibull | AFT | $\exp\!\big(-(t\,e^{-\eta})^{k}\big)$ | $k\,e^{-\eta}(t e^{-\eta})^{k-1}$ |
-| Log-normal | AFT | $1 - \Phi\!\big(\tfrac{\log t - \eta}{\sigma}\big)$ | $f(t)/S(t)$ |
-| Log-logistic | AFT | $\big(1 + (t e^{-\eta})^{k}\big)^{-1}$ | $\tfrac{(k/ e^{\eta})(t e^{-\eta})^{k-1}}{1 + (t e^{-\eta})^{k}}$ |
-| Gamma | AFT | $1 - \gamma_{\text{reg}}(\kappa, t e^{-\eta})$ | $f(t)/S(t)$ |
-| Generalized gamma | AFT | (three-parameter; see flexsurv) | $f(t)/S(t)$ |
+| Exponential | PH | $`\exp(-t\,e^{\eta})`$ | $`e^{\eta}`$ |
+| Weibull | PH | $`\exp(-t^{k} e^{\eta})`$ | $`k\,t^{k-1} e^{\eta}`$ |
+| Gompertz | PH | $`\exp\!\big(-\tfrac{e^{\eta}}{\gamma}(e^{\gamma t}-1)\big)`$ | $`e^{\eta} e^{\gamma t}`$ |
+| Exponential | AFT | $`\exp(-t\,e^{-\eta})`$ | $`e^{-\eta}`$ |
+| Weibull | AFT | $`\exp\!\big(-(t\,e^{-\eta})^{k}\big)`$ | $`k\,e^{-\eta}(t e^{-\eta})^{k-1}`$ |
+| Log-normal | AFT | $`1 - \Phi\!\big(\tfrac{\log t - \eta}{\sigma}\big)`$ | $`f(t)/S(t)`$ |
+| Log-logistic | AFT | $`\big(1 + (t e^{-\eta})^{k}\big)^{-1}`$ | $`\tfrac{(k/ e^{\eta})(t e^{-\eta})^{k-1}}{1 + (t e^{-\eta})^{k}}`$ |
+| Gamma | AFT | $`1 - \gamma_{\text{reg}}(\kappa, t e^{-\eta})`$ | $`f(t)/S(t)`$ |
+| Generalized gamma | AFT | (three-parameter; see flexsurv) | $`f(t)/S(t)`$ |
 
 </div>
 

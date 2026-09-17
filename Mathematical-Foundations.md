@@ -159,7 +159,9 @@ A **vector** is just an ordered list of numbers. A patient’s covariates
 form a vector: if we record age (centered, in decades) and biomarker
 level, then patient $`i`$ might have
 
-$$x_i = \begin{pmatrix} 0.4 \\ 1.2 \end{pmatrix},$$
+```math
+x_i = \begin{pmatrix} 0.4 \\ 1.2 \end{pmatrix},
+```
 
 meaning age 4 years above the reference and biomarker 1.2 units. A
 regression model attaches a **coefficient vector** $`\beta`$ of the same
@@ -171,10 +173,10 @@ entries and adds them up:
 
 <a id="eq-innerproduct"></a>
 
-$$
+```math
 x_i^\top \beta \;=\; \sum_{j=1}^{p} x_{ij}\,\beta_j .
  \qquad(1)
-$$
+```
 
 For our patient:
 $`x_i^\top \beta = (0.4)(0.5) + (1.2)(-1) = 0.20 - 1.20 =
@@ -194,11 +196,11 @@ Multiplying the matrix by the coefficient vector,
 
 <a id="eq-matvec"></a>
 
-$$
+```math
 X\beta \;=\;
 \begin{pmatrix} x_1^\top \beta \\ x_2^\top \beta \\ \vdots \\ x_n^\top \beta \end{pmatrix},
  \qquad(2)
-$$
+```
 
 performs the inner product of
 [Equation 1](#eq-innerproduct) once per
@@ -210,10 +212,10 @@ of $`A`$ with column $`k`$ of $`B`$:
 
 <a id="eq-matmat"></a>
 
-$$
+```math
 (AB)_{ik} = \sum_{j=1}^{p} A_{ij} B_{jk}.
  \qquad(3)
-$$
+```
 
 Two special matrices recur later. The **identity matrix** $`I`$ has ones
 on the diagonal and zeros elsewhere; multiplying by it changes nothing
@@ -229,14 +231,16 @@ third object, the QR factorization, in
 > Take three patients with two covariates each, and
 > $`\beta = (0.5, -1)^\top`$:
 >
-> $$X = \begin{pmatrix} 0.4 & 1.2 \\ -0.6 & 0.0 \\ 1.0 & 0.5 \end{pmatrix},
+> ```math
+> X = \begin{pmatrix} 0.4 & 1.2 \\ -0.6 & 0.0 \\ 1.0 & 0.5 \end{pmatrix},
 > \qquad
 > X\beta = \begin{pmatrix}
 > (0.4)(0.5) + (1.2)(-1) \\
 > (-0.6)(0.5) + (0.0)(-1) \\
 > (1.0)(0.5) + (0.5)(-1)
 > \end{pmatrix}
-> = \begin{pmatrix} -1.0 \\ -0.3 \\ 0.0 \end{pmatrix}.$$
+> = \begin{pmatrix} -1.0 \\ -0.3 \\ 0.0 \end{pmatrix}.
+> ```
 >
 > The chunk below performs the same multiplication digit by digit and
 > confirms that R’s `%*%` operator agrees.
@@ -279,10 +283,10 @@ logarithm $`\log(x)`$, convert between additive and multiplicative scales:
 
 <a id="eq-explog"></a>
 
-$$
+```math
 \exp(a + b) = \exp(a)\exp(b), \qquad \log(ab) = \log(a) + \log(b).
  \qquad(4)
-$$
+```
 
 Three consequences matter for us. First, $`\exp(x) > 0`$ always, which is
 why models for rates and hazards put the regression on the log scale:
@@ -304,21 +308,21 @@ values,
 
 <a id="eq-expect-discrete"></a>
 
-$$
+```math
 \mathbb{E}[X] = \sum_x x \, P(X = x),
  \qquad(5)
-$$
+```
 
 and more generally, for any function $`f`$,
 
 <a id="eq-expect-lotus"></a>
 
-$$
+```math
 \mathbb{E}[f(X)] = \sum_x f(x)\, P(X = x)
 \qquad\text{or}\qquad
 \mathbb{E}[f(X)] = \int f(x)\, p(x)\, \mathrm{d}x
  \qquad(6)
-$$
+```
 
 in the continuous case, where $`p(x)`$ is the probability density. The
 integral is the limit of a weighted sum whose weights are the
@@ -350,10 +354,10 @@ upward, like $`\exp`$), then
 
 <a id="eq-jensen"></a>
 
-$$
+```math
 f\big(\mathbb{E}[X]\big) \;\le\; \mathbb{E}\big[f(X)\big],
  \qquad(7)
-$$
+```
 
 with the inequality reversed for concave $`f`$ (like $`\log`$), and equality
 only when $`X`$ is constant or $`f`$ is linear. In words: **plugging the
@@ -365,9 +369,11 @@ link functions of [Section 4](#sec-glm)
 are curved, and the comparator population is heterogeneous (its
 covariates vary from patient to patient), so
 
-$$g^{-1}\big(\text{average linear predictor}\big)
+```math
+g^{-1}\big(\text{average linear predictor}\big)
 \;\ne\;
-\text{average of } g^{-1}\big(\text{linear predictor}\big).$$
+\text{average of } g^{-1}\big(\text{linear predictor}\big).
+```
 
 The left-hand side is what a “plug in the mean covariates” shortcut
 computes. The right-hand side is the actual average outcome in the
@@ -385,9 +391,11 @@ remove.
 > $`\operatorname{expit}(\eta) = 1/(1 + e^{-\eta})`$ (defined properly in
 > [Section 4](#sec-glm)). Then
 >
-> $$\mathbb{E}[\operatorname{expit}(\eta)]
+> ```math
+> \mathbb{E}[\operatorname{expit}(\eta)]
 > = \tfrac{1}{2}\operatorname{expit}(0) + \tfrac{1}{2}\operatorname{expit}(2)
-> = \tfrac{1}{2}(0.500) + \tfrac{1}{2}(0.881) = 0.690,$$
+> = \tfrac{1}{2}(0.500) + \tfrac{1}{2}(0.881) = 0.690,
+> ```
 >
 > but plugging in the mean $`\bar\eta = 1`$ gives
 > $`\operatorname{expit}(1) = 0.731`$. The two answers differ by $`0.041`$.
@@ -491,8 +499,10 @@ heterogeneous).
 > For $`r \sim \mathrm{Bin}(10, 0.3)`$, the probability of exactly 3
 > successes is
 >
-> $$P(r = 3) = \binom{10}{3}(0.3)^3 (0.7)^7
-> = 120 \times 0.027 \times 0.08235 = 0.2668.$$
+> ```math
+> P(r = 3) = \binom{10}{3}(0.3)^3 (0.7)^7
+> = 120 \times 0.027 \times 0.08235 = 0.2668.
+> ```
 >
 > In R: `dbinom(3, 10, 0.3)` returns 0.2668.
 
@@ -527,10 +537,10 @@ function**
 
 <a id="eq-quantile"></a>
 
-$$
+```math
 F^{-1}(u) = \inf\{x : F(x) \ge u\}, \qquad u \in (0, 1),
  \qquad(8)
-$$
+```
 
 which inverts it: $`F^{-1}(u)`$ is the value below which a fraction $`u`$ of
 the distribution lies. The familiar interval of $`\pm 1.96`$ standard
@@ -548,10 +558,10 @@ step function
 
 <a id="eq-qbern"></a>
 
-$$
+```math
 q_{\mathrm{Bern}}(u) = \begin{cases} 0 & u \le 1 - p \\ 1 & u > 1 - p, \end{cases}
  \qquad(9)
-$$
+```
 
 which is what the package’s `qbern()` does.
 
@@ -579,10 +589,10 @@ through the **linear predictor**
 
 <a id="eq-linpred"></a>
 
-$$
+```math
 \eta_i = \mu + x_i^\top \beta,
  \qquad(10)
-$$
+```
 
 an intercept plus the weighted sum of
 [Equation 1](#eq-innerproduct). The
@@ -605,12 +615,12 @@ the model becomes
 
 <a id="eq-link"></a>
 
-$$
+```math
 g\big(\mathbb{E}[y_i \mid x_i]\big) = \eta_i
 \qquad\Longleftrightarrow\qquad
 \mathbb{E}[y_i \mid x_i] = g^{-1}(\eta_i).
  \qquad(11)
-$$
+```
 
 The **inverse link** $`g^{-1}`$ folds the line back into the legal range.
 [Table 2](#tbl-links) lists the links
@@ -671,12 +681,12 @@ $`p_i = \operatorname{expit}(\eta_i)`$,
 
 <a id="eq-bernoulli-lik"></a>
 
-$$
+```math
 L(\mu, \beta) = (1 - p_1)\, p_2\, p_3,
 \qquad
 \log L = \log(1 - p_1) + \log p_2 + \log p_3.
  \qquad(12)
-$$
+```
 
 Parameters that make the observed data probable get high likelihood; the
 value maximizing it is the **maximum likelihood estimate** (MLE), used
@@ -693,8 +703,10 @@ likelihood and adds a prior.
 > Take $`\eta = (-0.5,\; 0.3,\; 1.1)`$ and outcomes $`y = (0, 1, 1)`$. The
 > inverse logit gives $`p = (0.378,\; 0.574,\; 0.750)`$, so
 >
-> $$\log L = \log(0.622) + \log(0.574) + \log(0.750)
->        = -0.474 - 0.554 - 0.288 = -1.316.$$
+> ```math
+> \log L = \log(0.622) + \log(0.574) + \log(0.750)
+>        = -0.474 - 0.554 - 0.288 = -1.316.
+> ```
 >
 > In R:
 > `sum(dbinom(c(0, 1, 1), 1, plogis(c(-0.5, 0.3, 1.1)), log = TRUE))`
@@ -715,10 +727,10 @@ treatment’s intercept,
 
 <a id="eq-ipd"></a>
 
-$$
+```math
 g\big(\mathbb{E}[y_i \mid x_i]\big) \;=\; \mu_{\mathrm{idx}} + x_i^\top \beta .
  \qquad(13)
-$$
+```
 
 This is Equation 1 of the JSS manuscript. Everything observed about the
 index treatment enters the model through
@@ -747,11 +759,11 @@ normalize:
 
 <a id="eq-bayes"></a>
 
-$$
+```math
 p(\theta \mid y) \;=\; \frac{p(y \mid \theta)\, p(\theta)}{p(y)}
 \;\propto\; p(y \mid \theta)\, p(\theta).
  \qquad(14)
-$$
+```
 
 The result, the **posterior**, is the complete answer: a distribution
 over parameter values that are consistent with both the prior and the
@@ -769,8 +781,10 @@ posterior probability) are read off it directly.
 > $`\mathrm{Beta}(a + r,\; b + n - r)`$. With the flat prior
 > $`\mathrm{Beta}(1, 1)`$ and data $`r = 3`$, $`n = 10`$:
 >
-> $$p \mid y \sim \mathrm{Beta}(4, 8), \qquad
-> \mathbb{E}[p \mid y] = \frac{4}{4 + 8} = 0.333.$$
+> ```math
+> p \mid y \sim \mathrm{Beta}(4, 8), \qquad
+> \mathbb{E}[p \mid y] = \frac{4}{4 + 8} = 0.333.
+> ```
 >
 > The posterior mean $`0.333`$ sits between the MLE $`r/n = 0.3`$ and the
 > prior mean $`0.5`$: the data pull the answer toward $`0.3`$, and the prior
@@ -853,12 +867,12 @@ subtraction:
 
 <a id="eq-bucher"></a>
 
-$$
+```math
 \hat d_{AB} = \hat d_{AC} - \hat d_{BC},
 \qquad
 \operatorname{SE}(\hat d_{AB}) = \sqrt{s_{AC}^2 + s_{BC}^2}.
  \qquad(15)
-$$
+```
 
 > [!TIP]
 >
@@ -867,11 +881,12 @@ $$
 > With $`\hat d_{AC} = 0.6`$ ($`s_{AC} = 0.20`$) and $`\hat d_{BC} = 0.3`$
 > ($`s_{BC} = 0.15`$), both log odds ratios:
 >
-> $$
+> ```math
 > \hat d_{AB} = 0.6 - 0.3 = 0.3,
 > \qquad
 > \operatorname{SE} = \sqrt{0.04 + 0.0225} = \sqrt{0.0625} = 0.25 .
-> $$
+> 
+> ```
 
 The subtraction works because the common anchor C appears in both
 contrasts and cancels, taking most between-trial differences with it.
@@ -954,9 +969,9 @@ The following example shows the failure of the crude comparison with
 numbers small enough to check by hand. Suppose one continuous prognostic
 covariate $`x`$, and suppose the *true* model is the same in both trials:
 
-$$
+```math
 \operatorname{logit}\, P(y = 1) = -1 + 0.5\,T + 1.2\,x,
-$$
+```
 
 where $`T = 1`$ for the index treatment and $`0`$ for the comparator. The
 true conditional treatment effect is $`0.5`$ on the log-odds scale,
@@ -1099,10 +1114,10 @@ $`\bar p_{\mathrm{ctl}} = (0.30 + 0.60)/2 = 0.45`$ and
 $`\bar p_{\mathrm{trt}} = (0.60 + 0.84)/2 = 0.72`$. The marginal odds
 ratio is
 
-$$
+```math
 \frac{0.72 / 0.28}{0.45 / 0.55} = \frac{2.571}{0.818} = 3.143
 \;\ne\; 3.5 .
-$$
+```
 
 On the log scale: conditional $`\log 3.5 = 1.253`$, marginal
 $`\log 3.143 = 1.145`$. No bias, no confounding, no estimation error; just
@@ -1241,19 +1256,19 @@ The difficulty is in *how* the prediction is made. The published
 baseline table gives covariate *means*, so the tempting shortcut is to
 plug the mean covariate vector $`\bar x_{\mathrm{cmp}}`$ into the model:
 
-$$
+```math
 \text{plug-in prediction} \;=\;
 g^{-1}\big(\hat\mu + \bar{x}_{\mathrm{cmp}}^\top \hat\beta\big).
-$$
+```
 
 But the population’s average outcome is the average of *each patient’s*
 outcome,
 
-$$
+```math
 \text{actual average outcome} \;=\;
 \mathbb{E}_{x \sim f_{\mathrm{cmp}}}\Big[
 g^{-1}\big(\hat\mu + x^\top \hat\beta\big)\Big],
-$$
+```
 
 and by Jensen’s inequality
 ([Section 2.5](#sec-jensen)) these differ
@@ -1282,14 +1297,14 @@ written in terms of
 
 <a id="eq-agd"></a>
 
-$$
+```math
 \bar\theta_{\mathrm{cmp}}
 \;=\; \int g^{-1}\big(\mu_{\mathrm{cmp}} + x^\top \beta\big)\,
        f_{\mathrm{cmp}}(x)\, \mathrm{d}x
 \;\approx\; \frac{1}{M} \sum_{m=1}^{M}
        g^{-1}\big(\mu_{\mathrm{cmp}} + \tilde{x}_m^\top \beta\big),
  \qquad(16)
-$$
+```
 
 where $`f_{\mathrm{cmp}}`$ is the comparator population’s covariate
 density (reconstructed from its published baseline table) and
@@ -1445,10 +1460,10 @@ coordinate into the covariate’s actual distribution:
 
 <a id="eq-invcdf"></a>
 
-$$
+```math
 \tilde{x}_{mj} \;=\; F_j^{-1}(u_{mj}),
  \qquad(17)
-$$
+```
 
 where $`F_j`$ is the CDF implied by the published summary of covariate
 $`j`$. You declare the marginals in `add_integration()` with `distr()`:
@@ -1487,11 +1502,11 @@ uniforms that carries the entire dependence structure. `mlumr` uses the
 
 <a id="eq-gausscopula"></a>
 
-$$
+```math
 C_{\Omega}(u_1, \dots, u_p)
 = \Phi_{\Omega}\big(\Phi^{-1}(u_1), \dots, \Phi^{-1}(u_p)\big),
  \qquad(18)
-$$
+```
 
 the dependence pattern of a multivariate normal with correlation matrix
 $`\Omega`$, applied to uniforms. Operationally
@@ -1514,7 +1529,7 @@ relationships ([Kurowicka and Cooke 2006](#ref-KurowickaCooke2006);
 
 <a id="eq-spearman-adjust"></a>
 
-$$
+```math
 \rho_{\mathrm{copula}} =
 \begin{cases}
 2 \sin\!\big(\pi \rho_S / 6\big) & \text{continuous-continuous (exact)} \\
@@ -1522,7 +1537,7 @@ $$
 \sqrt{2}\, \sin\!\big(\pi \rho_S / (2\sqrt{3})\big) & \text{mixed (heuristic)} .
 \end{cases}
  \qquad(19)
-$$
+```
 
 The mixed entries are clamped to $`(-0.999, 0.999)`$, because that
 heuristic can exceed 1 in magnitude for strong correlations. If the
@@ -1676,12 +1691,12 @@ event probability
 
 <a id="eq-pbar"></a>
 
-$$
+```math
 \bar p_{\mathrm{cmp}}
 = \frac{1}{M}\sum_{m=1}^{M}
   g^{-1}\!\big(\mu_{\mathrm{cmp}} + \tilde x_m^\top \beta\big),
  \qquad(20)
-$$
+```
 
 and the published count of $`r`$ events out of $`n`$ patients gets a
 binomial likelihood, $`r \sim \mathrm{Bin}(n, \bar p_{\mathrm{cmp}})`$. In
@@ -1735,10 +1750,10 @@ normal likelihood that treats the standard error as a known constant:
 
 <a id="eq-agd-normal"></a>
 
-$$
+```math
 \bar y \sim \mathrm{N}\!\big(\bar\theta_{\mathrm{cmp}},\ \mathrm{se}^2\big).
  \qquad(21)
-$$
+```
 
 (In `mlumr_normal_spfa.stan`:
 `y_agd[k] ~ normal(theta_agd_bar, se_agd[k])`.) Taking the standard
@@ -1762,12 +1777,12 @@ the numerically stable **log-sum-exp** identity
 
 <a id="eq-logmeanexp"></a>
 
-$$
+```math
 \operatorname{logMeanExp}(\eta_1, \dots, \eta_M)
 = \log\!\Big(\tfrac{1}{M}\textstyle\sum_m e^{\eta_m}\Big)
 = \operatorname{logsumexp}(\eta) - \log M,
  \qquad(22)
-$$
+```
 
 where $`\operatorname{logsumexp}`$ subtracts the largest $`\eta_m`$ before
 exponentiating and adds it back afterward, so the exponential never
@@ -1831,10 +1846,10 @@ effect-modification parameter is their difference,
 
 <a id="eq-deltabeta"></a>
 
-$$
+```math
 \Delta\beta = \beta_{\mathrm{idx}} - \beta_{\mathrm{cmp}},
  \qquad(23)
-$$
+```
 
 and SPFA is the special case $`\Delta\beta = 0`$. The price is
 identifiability. The index coefficients $`\beta_{\mathrm{idx}}`$ are
@@ -1896,10 +1911,10 @@ S(t)`$, integrating from 0 to $`t`$ gives $`-\log S(t) = H(t)`$, hence
 
 <a id="eq-s-exp-h"></a>
 
-$$
+```math
 S(t) = \exp\big(-H(t)\big).
  \qquad(24)
-$$
+```
 
 Model the hazard and you get the survival function for free, and vice
 versa. Everything below specifies a hazard (parametrically or with a
@@ -1984,14 +1999,14 @@ recovering the exponential). In the AFT scale form with scale $`\sigma`$,
 
 <a id="eq-weibull"></a>
 
-$$
+```math
 S(t) = \exp\!\big(-(t/\sigma)^k\big),
 \qquad
 h(t) = \frac{k}{\sigma}\Big(\frac{t}{\sigma}\Big)^{k-1},
 \qquad
 H(t) = (t/\sigma)^k .
  \qquad(25)
-$$
+```
 
 > [!TIP]
 >
@@ -2046,12 +2061,12 @@ baseline hazard and cumulative hazard as
 
 <a id="eq-mspline"></a>
 
-$$
+```math
 h_0(t) = \sum_{j=1}^{J} s_j\, M_j(t),
 \qquad
 H_0(t) = \sum_{j=1}^{J} s_j\, I_j(t),
  \qquad(26)
-$$
+```
 
 where $`I_j(t) = \int_0^t M_j(u)\,\mathrm{d}u`$ is the integrated M-spline
 (an **I-spline**), so the cumulative hazard comes for free from the same
@@ -2063,12 +2078,12 @@ by the **softmax** transform,
 
 <a id="eq-softmax"></a>
 
-$$
+```math
 s = \operatorname{softmax}(0, \ell_1, \dots, \ell_{J-1}),
 \qquad
 \operatorname{softmax}(z)_j = \frac{e^{z_j}}{\sum_k e^{z_k}},
  \qquad(27)
-$$
+```
 
 with the first log-ratio pinned to 0 for identifiability (in Stan,
 `scoef = softmax(append_row(0, lscoef))`).
@@ -2181,13 +2196,13 @@ integration points, on the natural scale, via log-sum-exp:
 
 <a id="eq-agd-survival"></a>
 
-$$
+```math
 \log L_j^{\mathrm{agd}}
 = \log\!\Big(\frac{1}{M}\sum_{m=1}^{M}
    L_{\mathrm{status}(j)}\big(t_j \,\big|\,
    \mu_{\mathrm{cmp}} + \tilde x_m^\top \beta\big)\Big),
  \qquad(28)
-$$
+```
 
 which is the survival analogue of
 [Equation 20](#eq-pbar) (binomial) and
@@ -2295,7 +2310,7 @@ log posterior, up to a constant, is
 
 <a id="eq-joint-posterior"></a>
 
-$$
+```math
 \underbrace{\sum_{i=1}^{n}
   \log \mathrm{Bernoulli}\!\big(y_i \mid g^{-1}(\mu_{\mathrm{idx}} + x_i^\top \beta)\big)}_{\text{IPD likelihood}}
 \;+\;
@@ -2304,7 +2319,7 @@ $$
 \;+\;
 \underbrace{\log p(\mu_{\mathrm{idx}}) + \log p(\mu_{\mathrm{cmp}}) + \log p(\beta)}_{\text{priors}} .
  \qquad(29)
-$$
+```
 
 Read left to right, this is the whole document in one line: the IPD term
 is the GLM of Part I
@@ -2367,11 +2382,11 @@ treatment in one population:
 
 <a id="eq-cell"></a>
 
-$$
+```math
 \bar\theta_{t, P} = \frac{1}{|P|}\sum_{x \in P}
   g^{-1}\!\big(\mu_t + x^\top \beta_t\big),
  \qquad(30)
-$$
+```
 
 where the index population is represented by the IPD covariates and the
 comparator population by the integration grid (with several AgD rows,
@@ -2398,14 +2413,14 @@ $`P`$ yields three estimands:
 
 <a id="eq-binomial-estimands"></a>
 
-$$
+```math
 \mathrm{LOR}_P = \operatorname{logit}(p_{\mathrm{idx},P}) - \operatorname{logit}(p_{\mathrm{cmp},P}),
 \quad
 \mathrm{RD}_P = p_{\mathrm{idx},P} - p_{\mathrm{cmp},P},
 \quad
 \mathrm{RR}_P = \frac{p_{\mathrm{idx},P}}{p_{\mathrm{cmp},P}} .
  \qquad(31)
-$$
+```
 
 A deliberate design choice: the log odds ratio is **always** computed
 from the logit of the cell probabilities, even when the model was fitted
@@ -2461,10 +2476,10 @@ hazards.
   a plain average, because at time $`t`$ only those still at risk
   contribute: <a id="eq-marginal-hazard"></a>
 
-$$
+```math
 \bar h(t) = \frac{\mathbb{E}_x[h(t \mid x) S(t \mid x)]}{\mathbb{E}_x[S(t \mid x)]} .
    \qquad(32)
-$$
+```
 - **Time-varying marginal log hazard ratio.**
   $`\log\big(\bar h_{\mathrm{idx}}(t) / \bar h_{\mathrm{cmp}}(t)\big)`$,
   which moves over time even when the conditional hazards are
@@ -2568,10 +2583,10 @@ intercept leaves every linear predictor,
 
 <a id="eq-centering"></a>
 
-$$
+```math
 \mu + x^\top \beta = \underbrace{(\mu + \bar x^\top \beta)}_{\text{new intercept}} + (x - \bar x)^\top \beta,
  \qquad(33)
-$$
+```
 
 and therefore every cell of
 [Equation 30](#eq-cell), unchanged.
@@ -2595,12 +2610,12 @@ and the original coefficients recovered afterward:
 
 <a id="eq-qr"></a>
 
-$$
+```math
 D = QR, \qquad
 \eta = D\beta = Q\,(R\beta) = Q\tilde\beta, \qquad
 \beta = R^{-1}\tilde\beta .
  \qquad(34)
-$$
+```
 
 `mlumr` scales $`Q`$ by $`\sqrt{N - 1}`$ (and $`R`$ correspondingly) so the
 rotated coefficients have a standard regression scale, then recovers
@@ -2675,10 +2690,10 @@ has approximate standard error
 
 <a id="eq-delta"></a>
 
-$$
+```math
 \mathrm{se}\big(f(\hat\theta)\big) \approx \big|f'(\hat\theta)\big|\,\mathrm{se}(\hat\theta),
  \qquad(35)
-$$
+```
 
 a first-order Taylor expansion: near $`\hat\theta`$ the function looks
 linear with slope $`f'`$, so it scales the standard error by $`|f'|`$. For
@@ -2697,10 +2712,10 @@ the logit link the log odds ratio standard error is the textbook
 
 <a id="eq-naive-lor-se"></a>
 
-$$
+```math
 \mathrm{se}(\widehat{\mathrm{LOR}}) = \sqrt{\frac{1}{a} + \frac{1}{b} + \frac{1}{c} + \frac{1}{d}}
  \qquad(36)
-$$
+```
 
 from the four cell counts (with analogous formulas for risk ratio, risk
 difference, and rate ratio; an arm with zero or all events is first
@@ -2798,12 +2813,12 @@ variance-based effective number of parameters ([Gelman et al.
 
 <a id="eq-dic"></a>
 
-$$
+```math
 p_D = \tfrac{1}{2}\operatorname{Var}(D),
 \qquad
 \mathrm{DIC} = \bar D + p_D,
  \qquad(37)
-$$
+```
 
 (in `R/diagnostics.R`, `pD <- 0.5 * var(D)`), which is more stable for
 multimodal posteriors than the plug-in alternative. Lower DIC is better.

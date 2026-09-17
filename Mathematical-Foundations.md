@@ -177,8 +177,8 @@ x_i^\top \beta \;=\; \sum_{j=1}^{p} x_{ij}\,\beta_j .
 $$
 
 For our patient:
-$x_i^\top \beta = (0.4)(0.5) + (1.2)(-1) = 0.20 - 1.20 =
--1.00$. Read it as a *weighted sum*: each covariate contributes its
+$`x_i^\top \beta = (0.4)(0.5) + (1.2)(-1) = 0.20 - 1.20 =
+-1.00`$. Read it as a *weighted sum*: each covariate contributes its
 value times its weight. Every regression model in this document is built
 on this operation. The coefficient $`\beta_j`$ answers: “if covariate $`j`$
 increases by one unit and nothing else changes, how much does the
@@ -335,8 +335,8 @@ of an *estimator* is called its standard error (SE); we will use the SE
 repeatedly in
 [Section 16](#sec-benchmarks).
 
-Expectation is **linear**: $\mathbb{E}[aX + bY] = a\,\mathbb{E}[X] +
-b\,\mathbb{E}[Y]$`, with no assumptions about how `$X$` and `$Y$ relate.
+Expectation is **linear**: $`\mathbb{E}[aX + bY] = a\,\mathbb{E}[X] +
+b\,\mathbb{E}[Y]`$, with no assumptions about how $`X`$ and $`Y`$ relate.
 This simple fact is why *collapsible* effect measures
 ([Section 7.3](#sec-collapsibility))
 behave so well: averaging commutes with linear operations.
@@ -460,12 +460,12 @@ Table 1: The distributions used by mlumr, with their first two moments.
 
 | Distribution | Type | Probability of a value | Mean | Variance | Role in mlumr |
 |:---|:---|:---|:---|:---|:---|
-| Bernoulli$`(p)`$ | discrete | $`P(y) = p^y (1-p)^{1-y}`$, $`y \in \{0,1\}`$ | $`p`$ | $`p(1-p)`$ | IPD binary outcome; binary covariates |
-| Binomial$`(n, p)`$ | discrete | $`P(r) = \binom{n}{r} p^r (1-p)^{n-r}`$ | $`np`$ | $`np(1-p)`$ | AgD event count |
-| Normal$`(\mu, \sigma^2)`$ | continuous | $`p(y) = \frac{1}{\sigma\sqrt{2\pi}} e^{-(y-\mu)^2 / (2\sigma^2)}`$ | $`\mu`$ | $`\sigma^2`$ | continuous outcomes; AgD means; covariates |
-| Poisson$`(\lambda)`$ | discrete | $`P(y) = \frac{\lambda^y e^{-\lambda}}{y!}`$ | $`\lambda`$ | $`\lambda`$ | count outcomes with exposure |
-| Lognormal$`(\mu, \sigma^2)`$ | continuous | $`\log Y \sim \mathrm{N}(\mu, \sigma^2)`$ | $`e^{\mu + \sigma^2/2}`$ | $`(e^{\sigma^2} - 1)\, e^{2\mu + \sigma^2}`$ | skewed positive covariates; AFT survival |
-| Gamma$`(\alpha, \beta)`$ | continuous | $`p(y) \propto y^{\alpha-1} e^{-\beta y}`$ | $`\alpha/\beta`$ | $`\alpha/\beta^2`$ | skewed positive covariates; AFT survival |
+| $`\mathrm{Bernoulli}(p)`$ | discrete | $`P(y) = p^y (1-p)^{1-y}`$, $`y \in \{0,1\}`$ | $`p`$ | $`p(1-p)`$ | IPD binary outcome; binary covariates |
+| $`\mathrm{Binomial}(n, p)`$ | discrete | $`P(r) = \binom{n}{r} p^r (1-p)^{n-r}`$ | $`np`$ | $`np(1-p)`$ | AgD event count |
+| $`\mathrm{Normal}(\mu, \sigma^2)`$ | continuous | $`p(y) = \frac{1}{\sigma\sqrt{2\pi}} e^{-(y-\mu)^2 / (2\sigma^2)}`$ | $`\mu`$ | $`\sigma^2`$ | continuous outcomes; AgD means; covariates |
+| $`\mathrm{Poisson}(\lambda)`$ | discrete | $`P(y) = \frac{\lambda^y e^{-\lambda}}{y!}`$ | $`\lambda`$ | $`\lambda`$ | count outcomes with exposure |
+| $`\mathrm{Lognormal}(\mu, \sigma^2)`$ | continuous | $`\log Y \sim \mathrm{N}(\mu, \sigma^2)`$ | $`e^{\mu + \sigma^2/2}`$ | $`(e^{\sigma^2} - 1)\, e^{2\mu + \sigma^2}`$ | skewed positive covariates; AFT survival |
+| $`\mathrm{Gamma}(\alpha, \beta)`$ | continuous | $`p(y) \propto y^{\alpha-1} e^{-\beta y}`$ | $`\alpha/\beta`$ | $`\alpha/\beta^2`$ | skewed positive covariates; AFT survival |
 
 </div>
 
@@ -533,8 +533,8 @@ F^{-1}(u) = \inf\{x : F(x) \ge u\}, \qquad u \in (0, 1),
 $$
 
 which inverts it: $`F^{-1}(u)`$ is the value below which a fraction $`u`$ of
-the distribution lies. The familiar “$`\pm 1.96`$ SE” interval comes from
-$`F^{-1}(0.975) = 1.96`$ for the standard normal.
+the distribution lies. The familiar interval of $`\pm 1.96`$ standard
+errors comes from $`F^{-1}(0.975) = 1.96`$ for the standard normal.
 
 The quantile function has a property that the entire integration
 pipeline of [Section 9](#sec-integration)
@@ -960,9 +960,9 @@ $$
 
 where $`T = 1`$ for the index treatment and $`0`$ for the comparator. The
 true conditional treatment effect is $`0.5`$ on the log-odds scale,
-everywhere. But the index trial population has $x \sim \mathrm{N}(0.3,
-0.5^2)$` while the comparator population has `$x \sim \mathrm{N}(0.7,
-0.5^2)$: comparator patients carry more of the risk factor. The crude
+everywhere. But the index trial population has $`x \sim \mathrm{N}(0.3,
+0.5^2)`$ while the comparator population has $`x \sim \mathrm{N}(0.7,
+0.5^2)`$: comparator patients carry more of the risk factor. The crude
 comparison contrasts the index arm *in the index population* against the
 comparator arm *in the comparator population*, the two diagonal cells of
 [Table 3](#tbl-fourcells), and so mixes
@@ -1055,9 +1055,9 @@ resort when no connected evidence exists, and why sensitivity analysis
 
 A **conditional** effect answers: “for a patient with covariates $`x`$,
 how does treatment change the outcome?” In the models of this document
-it lives on the linear-predictor scale, where under the shared-$`\beta`$
-model it is the same for every $`x`$ (the covariate terms cancel in the
-contrast).
+it lives on the linear-predictor scale, where under the model with
+shared $`\beta`$ it is the same for every $`x`$ (the covariate terms cancel
+in the contrast).
 
 A **marginal** effect answers: “across the whole population, how does
 average outcome under treatment compare to average outcome under
@@ -1891,8 +1891,8 @@ distribution, each recoverable from the others.
   hazard accumulated up to $`t`$.
 
 The link between them is the single most useful identity in survival
-analysis. Since $h(t) = f(t)/S(t) = -\frac{\mathrm{d}}{\mathrm{d}t}\log
-S(t)$`, integrating from 0 to `$t$` gives `$-\log S(t) = H(t)$, hence
+analysis. Since $`h(t) = f(t)/S(t) = -\frac{\mathrm{d}}{\mathrm{d}t}\log
+S(t)`$, integrating from 0 to $`t`$ gives $`-\log S(t) = H(t)`$, hence
 
 <a id="eq-s-exp-h"></a>
 
@@ -1956,8 +1956,8 @@ applies depends on the distribution.
 - **Proportional hazards** (PH): covariates scale the whole baseline
   hazard multiplicatively, $`h(t \mid x) = h_0(t)\exp(\eta)`$. A unit
   change in a covariate multiplies the hazard by a constant at every
-  time, so the treatment contrast $\mu_{\mathrm{idx}} -
-  \mu_{\mathrm{cmp}}$ is a **log hazard ratio**.
+  time, so the treatment contrast $`\mu_{\mathrm{idx}} -
+  \mu_{\mathrm{cmp}}`$ is a **log hazard ratio**.
 - **Accelerated failure time** (AFT): covariates rescale *time itself*,
   $`S(t \mid x) = S_0(t \exp(-\eta))`$, stretching or compressing the
   survival curve along the time axis. The contrast is then a **log time
@@ -2253,9 +2253,9 @@ Table 8: Default priors.
 |:---|:---|
 | Intercepts $`\mu_{\mathrm{idx}}, \mu_{\mathrm{cmp}}`$ | $`\mathrm{N}(0, 10^2)`$ |
 | Coefficients $`\beta`$ | $`\mathrm{N}(0, 2.5^2)`$ |
-| Residual SD $`\sigma`$ (normal family) | half-$`\mathrm{N}(0, 2.5^2)`$ |
-| Survival shape (aux) | half-$`\mathrm{N}(0, 2^2)`$ |
-| Spline smoothing $`\sigma_{\text{smooth}}`$ | half-$`\mathrm{N}(0, 1)`$ |
+| Residual SD $`\sigma`$ (normal family) | $`\text{half-}\mathrm{N}(0, 2.5^2)`$ |
+| Survival shape (aux) | $`\text{half-}\mathrm{N}(0, 2^2)`$ |
+| Spline smoothing $`\sigma_{\text{smooth}}`$ | $`\text{half-}\mathrm{N}(0, 1)`$ |
 
 </div>
 
@@ -2437,8 +2437,8 @@ Survival reports both a hazard-scale and a time-scale effect, because
 neither alone tells the whole story under possibly non-proportional
 hazards.
 
-- **Intercept contrast.** $\delta_{\mathrm{cond}} = \mu_{\mathrm{idx}} -
-  \mu_{\mathrm{cmp}}$ (`delta_conditional`). It is a conditional log
+- **Intercept contrast.** $`\delta_{\mathrm{cond}} = \mu_{\mathrm{idx}} -
+  \mu_{\mathrm{cmp}}`$ (`delta_conditional`). It is a conditional log
   hazard ratio (PH) or log time ratio (AFT) only when the two arms share
   one baseline shape (`aux_by = "none"`) and one coefficient vector.
   Under the default `aux_by = ".study"` each arm has its own shape, and
@@ -2446,13 +2446,13 @@ hazards.
   normalization, not a treatment effect.
 - **Scalar marginal effect.** For the PH distributions `delta_index` and
   `delta_comparator` are marginal log hazard ratios in the $`t \to 0`$
-  limit, $\log \mathbb{E}_x[e^{\eta_{\mathrm{idx}}(x)}] - \log
-  \mathbb{E}_x[e^{\eta_{\mathrm{cmp}}(x)}]$ in each population;
+  limit, $`\log \mathbb{E}_x[e^{\eta_{\mathrm{idx}}(x)}] - \log
+  \mathbb{E}_x[e^{\eta_{\mathrm{cmp}}(x)}]`$ in each population;
   `marginal_effects()` exponentiates them and, when the arms have
   different baseline shapes, evaluates the marginal ratio at a chosen
   time instead (`at_time`). For the AFT distributions the scalar is
-  $\exp(\mathbb{E}_x[\eta_{\mathrm{idx}}(x)] -
-  \mathbb{E}_x[\eta_{\mathrm{cmp}}(x)])$, a population time ratio when
+  $`\exp(\mathbb{E}_x[\eta_{\mathrm{idx}}(x)] -
+  \mathbb{E}_x[\eta_{\mathrm{cmp}}(x)])`$, a population time ratio when
   one shape and one coefficient vector are shared.
 - **Marginal survival curves.** $`\bar S_{t,P}(\cdot)`$, each cell’s
   population-averaged survival curve, the survival analogue of
@@ -2472,8 +2472,8 @@ $$
   ([Section 7.3](#sec-collapsibility)),
   and moves further under the relaxed model.
 - **Restricted mean survival time** (RMST) up to a horizon $`\tau`$, the
-  area under the survival curve, $\mathrm{RMST}(\tau) = \int_0^\tau
-  \bar S(t)\,\mathrm{d}t$, with the **RMST difference** as a collapsible
+  area under the survival curve, $`\mathrm{RMST}(\tau) = \int_0^\tau
+  \bar S(t)\,\mathrm{d}t`$, with the **RMST difference** as a collapsible
   time-scale contrast. `mlumr` computes the integral by the trapezoidal
   rule over a grid of `n_rmst_grid` points (default 100) from zero to
   `rmst_horizon`.
@@ -2810,7 +2810,7 @@ multimodal posteriors than the plug-in alternative. Lower DIC is better.
 **WAIC** and **PSIS-LOO** ([Vehtari, Gelman, and Gabry
 2017](#ref-Vehtari2017)) estimate out-of-sample predictive accuracy more
 directly from the same pointwise log-likelihoods, with LOO reporting
-Pareto-$`k`$ diagnostics that flag observations the approximation handles
+Pareto $`k`$ diagnostics that flag observations the approximation handles
 poorly.
 
 > [!TIP]
@@ -2819,8 +2819,8 @@ poorly.
 >
 > Suppose four posterior draws give deviances $`D = (100, 104, 102, 98)`$.
 > Then $`\bar D = 101`$, the sample variance is
-> $\operatorname{Var}(D) = \frac{1}{3}\big[(-1)^2 + 3^2 + 1^2 + (-3)^2\big]
-> = 20/3 = 6.667$`, so `$p_D = 3.333$ and
+> $`\operatorname{Var}(D) = \frac{1}{3}\big[(-1)^2 + 3^2 + 1^2 + (-3)^2\big]
+= 20/3 = 6.667`$, so $`p_D = 3.333`$ and
 > $`\mathrm{DIC} = 101 + 3.333 = 104.333`$.
 
 ``` r
